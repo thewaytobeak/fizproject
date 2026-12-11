@@ -1,0 +1,44 @@
+[project]
+name = "fizlab-backend"
+version = "0.1.0"
+description = "Ural Federal University physics lab report portal — backend"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.34",
+  "sqlalchemy>=2.0.44",
+  "alembic>=1.16",
+  "pydantic>=2.11",
+  "pydantic-settings>=2.8",
+  "PyYAML>=6.0.3",
+  "bcrypt>=4.3",
+  "PyJWT>=2.10",
+  "python-multipart>=0.0.20",
+  "httpx>=0.28",
+  "psycopg[binary]>=3.2",
+]
+[project.optional-dependencies]
+dev = ["pytest>=8.4", "ruff>=0.13"]
+
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app", "app.api", "app.services", "app.services.checkers"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# B008 — `Depends(...)` в аргументах по умолчанию — идиома FastAPI;
+# BLE001/S110/S112 — намеренные `try/except Exception` для graceful degradation (ТЗ 4.3).
+ignore = ["B008", "BLE001", "S110", "S112", "SIM102"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

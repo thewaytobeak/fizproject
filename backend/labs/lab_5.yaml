@@ -1,0 +1,15 @@
+lab:
+  number: 5
+  slug: lab-5
+  title: "Лабораторная работа №5"
+  enabled: false
+  description: "Заглушка — TODO: добавить xls/pdf методичку и конфиг полей."
+  check_stub: true
+
+fields:
+  - { key: sec_stub, type: notice, label: "Работа в разработке" }
+
+calc_fields: []
+validators: []
+rounding_fields: []
+graphs: []

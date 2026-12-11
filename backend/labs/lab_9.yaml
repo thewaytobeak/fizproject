@@ -1,0 +1,38 @@
+lab:
+  number: 9
+  slug: lab-9
+  title: "Определение момента инерции шкива и крестовины, момента силы трения"
+  enabled: true
+  description: >-
+    Конфиг подготовлен (чек-лист выводов ЛР 9). Полные формулы/таблицы страницы —
+    TODO до появления xls/pdf методички (ТЗ 5.3).
+  conclusion_field_key: conclusion
+  calc_deviation_threshold_percent: 5.0
+  page_stub: partial_reminder   # form template comes from lab 1/8 renderer when xls is ready
+
+instruments:
+  masses:
+    label: "Гиря"
+    variants:
+      - { name: "Гиря 50 г", limit: "50", limit_unit: "г", division: "—", division_unit: "", theta: "0.2", theta_unit: "г" }
+      - { name: "Гиря 100 г", limit: "100", limit_unit: "г", division: "—", division_unit: "", theta: "0.4", theta_unit: "г" }
+
+fields:
+  - { key: sec_notice, type: notice, label: "Работа в разработке: страница отчета будет доступна после добавления xls/pdf методички." }
+  - { key: mass_name, type: select, label: "Прибор — гиря", table_group: "instruments", options: "instrument.masses", auto_from: "instrument.masses" }
+  - { key: mass_limit, type: number, label: "Предел, г", table_group: "instruments", auto_from: "instrument.masses" }
+  - { key: mass_theta, type: number, label: "θ осн, г", table_group: "instruments", auto_from: "instrument.masses" }
+  - { key: conclusion, type: text, label: "Выводы", required: false, multiline: true }
+
+calc_fields: []   # TODO: формулы М_i и ε_i из xls
+
+validators: []
+rounding_fields:
+  - key: delta_epsilon
+    label: "Δε"
+    message: "Погрешность не округлена до первой значащей цифры"
+graphs:
+  - key: graph_1
+    label: "График: момент силы от углового ускорения (линейная зависимость)"
+    required: false
+    expected_axis: { x: "ε, 1/c²", y: "M, Н·м" }

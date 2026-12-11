@@ -1,0 +1,19 @@
+Metadata-Version: 2.4
+Name: fizlab-backend
+Version: 0.1.0
+Summary: Ural Federal University physics lab report portal — backend
+Requires-Python: >=3.12
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn[standard]>=0.34
+Requires-Dist: sqlalchemy>=2.0.44
+Requires-Dist: alembic>=1.16
+Requires-Dist: pydantic>=2.11
+Requires-Dist: pydantic-settings>=2.8
+Requires-Dist: PyYAML>=6.0.3
+Requires-Dist: bcrypt>=4.3
+Requires-Dist: python-multipart>=0.0.20
+Requires-Dist: httpx>=0.28
+Requires-Dist: psycopg[binary]>=3.2
+Provides-Extra: dev
+Requires-Dist: pytest>=8.4; extra == "dev"
+Requires-Dist: ruff>=0.13; extra == "dev"
