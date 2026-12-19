@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     autosave_interval_seconds: int = 60
     upload_dir: str = "./data/uploads"
     max_upload_size_mb: int = 10
+    static_dir: str | None = None
 
     ml_service_url: str = "http://localhost:8001"
     ml_call_timeout_seconds: float = 30.0

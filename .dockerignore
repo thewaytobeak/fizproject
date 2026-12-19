@@ -1,0 +1,15 @@
+.git
+.gitignore
+.gitattributes
+.venv
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/e2e
+frontend/playwright.config.ts
+backend/data
+ml_part
