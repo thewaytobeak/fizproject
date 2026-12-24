@@ -1,0 +1,52 @@
+/* Общий стиль карточных экранов входа и регистрации (УрФУ, синий #174496) */
+.auth-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px;
+  background-color: #174496;
+}
+
+.auth-card {
+  background: #fff;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 720px;
+  padding: 32px 40px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-logo {
+  text-align: center;
+  color: #174496;
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: 0.04em;
+}
+
+.auth-card .auth-field .MuiOutlinedInput-root {
+  height: 56px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.auth-card .auth-field .MuiOutlinedInput-notchedOutline {
+  border: 2px solid #174496;
+  border-radius: 8px;
+}
+
+.auth-card .auth-field .MuiInputLabel-root {
+  font-size: 1rem;
+}
+
+.auth-card .auth-field--multiline .MuiOutlinedInput-root {
+  height: auto;
+}
+
+.auth-card .auth-field label {
+  font-size: 1.05rem;
+}
