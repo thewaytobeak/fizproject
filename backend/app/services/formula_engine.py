@@ -1,5 +1,6 @@
 """Safe formula evaluator (no eval/exec): a minimal AST interpreter.
 
+
 Supports numeric literals, + - * / **, unary minus, parentheses, functions
 sqrt / abs / min / max, and variables supplied via an environment dict.
 Any other node type is rejected.

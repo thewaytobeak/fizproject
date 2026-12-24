@@ -1,7 +1,8 @@
 """Check orchestrator.
 
+
 Enforcement of ТЗ: «Если в ходе проверки происходит ошибка в коде, отчет всё равно
-отправляется преподавателю» — every ML sub-step is try/except-guarded and only
+отправляется» — every ML sub-step is try/except-guarded and only
 produces soft UI errors.
 """
 
@@ -108,7 +109,7 @@ def _conclusions_config(report: LabReport):
 
 
 def _other_conclusions(db: Session, report: LabReport) -> list[dict]:
-    """Массив выводов других студентов по этой же л/р, отправленных данному преподавателю (п. 3.2)."""
+    """Массив выводов других студентов по этой же л/р, отправленных по этой же л/р (п. 3.2)."""
     rows = (
         db.query(LabReport)
         .filter(

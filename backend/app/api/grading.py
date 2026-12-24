@@ -1,4 +1,4 @@
-"""Grading: выставление оценки, возврат на доработку, ПКМ-пометки и комментарии (ТЗ 2.6)."""
+"""Grading: выставление оценки, возврат на доработку, ПКМ-пометки и комментарии."""
 import datetime as dt
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -26,7 +26,7 @@ def _set_status(db: Session, report: LabReport, new_status: str) -> None:
 
 @router.post("/reports/{report_id}/grade", response_model=ReportOut)
 def set_grade(report_id: int, payload: GradeIn, user: User = RoleStaff, db: Session = Depends(get_db)):
-    """«выставить оценку:» — поле обязательно; после — отчет read-only (ТЗ 2.6)."""
+    """«выставить оценку:» — поле обязательно; после — отчет read-only."""
     report = get_report_or_403(report_id, user, db)
     if is_read_only(report.status):
         raise HTTPException(status.HTTP_409_CONFLICT, "Отчет уже оценен")
@@ -49,7 +49,7 @@ def set_grade(report_id: int, payload: GradeIn, user: User = RoleStaff, db: Sess
 
 @router.post("/reports/{report_id}/return", response_model=ReportOut)
 def return_to_revision(report_id: int, user: User = RoleStaff, db: Session = Depends(get_db)):
-    """«отправить на доработку» — фиксация даты/времени, студент может править (ТЗ 2.6)."""
+    """«отправить на доработку» — фиксация даты/времени, студент может править."""
     report = get_report_or_403(report_id, user, db)
     if report.status != "submitted":
         raise HTTPException(status.HTTP_409_CONFLICT, "Отправить на доработку можно только отчет на проверке")
@@ -117,7 +117,7 @@ def toggle_override(report_id: int, payload: OverrideIn, user: User = RoleStaff,
 
 @router.delete("/reports/{report_id}/overrides/my")
 def remove_my_override(report_id: int, field_key: str, user: User = RoleStaff, db: Session = Depends(get_db)):
-    """Снятие повторных пометок преподавателя этого же поля."""
+    """Снятие повторных пометок этого же поля."""
     report = get_report_or_403(report_id, user, db)
     rows = db.scalars(
         select(TeacherOverride).where(
@@ -143,7 +143,7 @@ def remove_my_override(report_id: int, field_key: str, user: User = RoleStaff, d
 
 @router.post("/reports/{report_id}/comments")
 def add_comment(report_id: int, payload: CommentIn, user: User = RoleStaff, db: Session = Depends(get_db)):
-    """«оставить комментарий» — поле ввода + «Сохранить» рядом с полем (ТЗ 2.6)."""
+    """«оставить комментарий» — поле ввода + «Сохранить» рядом с полем."""
     report = get_report_or_403(report_id, user, db)
     if not (payload.text or "").strip():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Пустой комментарий")

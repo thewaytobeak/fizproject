@@ -1,4 +1,4 @@
-"""Report state machine tests (ТЗ 4.2: draft → submitted → graded/returned → submitted …)."""
+"""Report state machine tests."""
 import pytest
 from fastapi import HTTPException
 

@@ -1,5 +1,5 @@
 /**
- * E2E: student happy path (ТЗ 2.3–2.5)
+ * E2E: student happy path
  * register → moderator confirm → login → fill ЛР-1 → «проверить измерения» →
  * submit → «Отчет успешно отправлен» → read-only «на проверке».
  */

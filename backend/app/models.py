@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models — full schema per ТЗ 4.1."""
+"""SQLAlchemy ORM models — full database schema."""
 from datetime import UTC, datetime
 
 from sqlalchemy import (
@@ -22,7 +22,7 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-# portable JSON: jsonb on PostgreSQL, JSON elsewhere (SQLite) — see DECISIONS.md
+# portable JSON: jsonb on PostgreSQL, JSON elsewhere (SQLite)
 JsonCol = JSONB().with_variant(JSON(), "sqlite")
 
 

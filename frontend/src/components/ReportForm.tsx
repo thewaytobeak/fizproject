@@ -1,6 +1,8 @@
 /**
- * 1:1 renderer of the lab YAML schema (ТЗ 4.2) shared by student and teacher pages.
- * Uses KaTeX for `latex` formulas, auto-fill for instrument variants,
+ * 1:1 renderer of the lab YAML schema shared by student and teacher pages.
+ * All calculated fields (averages, RMS deviations, target values, uncertainties)
+ * are entered by the student — the form never computes answers for them.
+ * Uses KaTeX for `latex` formulas, auto-fill for instrument parameters
  * red/yellow/orange borders from report field errors, teacher comments.
  */
 import "katex/dist/katex.min.css";
@@ -25,83 +27,6 @@ const SEVERITY_COLOR: Record<string, string> = {
   yellow: "#b58a00",
   orange: "#ef6c00",
 };
-
-// ---------------------------------------------------------------- math helpers
-
-/** Evaluate a YAML calc expression (safe subset: + - * / ** ( ) sqrt abs + variables). */
-export function evaluateExpr(expr: string, values: FormValues): number | null {
-  let js = expr
-    .replace(/\bsqrt\s*\(|\bMath\.sqrt\s*\(/g, "Math.sqrt(")
-    .replace(/\babs\s*\(|\bMath\.abs\s*\(/g, "Math.abs(");
-  // Only identifiers actually present in the expression are dependencies
-  const identifiers = new Set(
-    (expr.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [])
-      .filter((token) => !["Math", "sqrt", "abs"].includes(token)),
-  );
-  for (const key of identifiers) {
-    const raw = values[key];
-    const num =
-      typeof raw === "number" ? raw : raw !== null && raw !== "" && raw !== undefined && !Number.isNaN(Number(raw)) ? Number(raw) : NaN;
-    if (Number.isNaN(num)) return null; // missing dependency → no value yet
-    js = js.replace(new RegExp(`(?<![\\w])${escapeRegExp(key)}(?![\\w])`, "g"), `(${num})`);
-  }
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- expressions come from trusted server YAML
-    const fn = new Function(`"use strict"; return (${js});`);
-    const result = fn() as unknown;
-    return typeof result === "number" && Number.isFinite(result) ? result : null;
-  } catch {
-    return null;
-  }
-}
-
-function escapeRegExp(symbol: string): string {
-  return symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/** Backend mirror of round_to_first_significant (half-up). */
-export function roundToFirstSignificant(value: number): number {
-  const abs = Math.abs(value);
-  const sign = value < 0 ? -1 : 1;
-  if (abs === 0) return 0;
-  const scale = 10 ** Math.floor(Math.log10(abs));
-  const rounded = Math.floor(abs / scale + 0.5) * scale;
-  return Number(str(rounded)) * sign;
-}
-
-function str(n: number): string {
-  return Number(n.toPrecision(6)).toString();
-}
-
-/** Вычисление всех calc/derived_text полей схемы; rounding_fields → первый значащий разряд. */
-export function computeCalcFields(schema: Schema, values: FormValues): FormValues {
-  const out: FormValues = {};
-  const roundingKeys = new Set(
-    (schema.rounding_fields ?? []).map((entry) => (typeof entry === "string" ? entry : entry.key)),
-  );
-  // Формулы в YAML упорядочены по зависимостям; прогрессирующая подстановка
-  // позволяет ответу d_mean зависеть от d_1..d_5, а delta_rho — от gamma и т.д.
-  const merged: FormValues = { ...values };
-  for (const calc of schema.calc_fields) {
-    const value = evaluateExpr(calc.expr, merged);
-    if (value === null) {
-      out[calc.key] = values[calc.key] ?? null; // keep manual/empty
-    } else {
-      out[calc.key] = roundingKeys.has(calc.key) ? roundToFirstSignificant(value) : value;
-      merged[calc.key] = out[calc.key];
-    }
-  }
-  for (const field of schema.fields) {
-    if (field.type !== "derived_text" || !field.readonly_expr) continue;
-    const parts = field.readonly_expr.split("±").map((part) => part.trim());
-    const rendered = parts.map((part) => {
-      const value = evaluateExpr(part, merged);
-      return value === null ? null : str(value);
-    });
-    out[field.key] = rendered.some((part) => part === null) ? null : rendered.join(" ± ");
-  }
-  return out;
-}
 
 /** Автозаполнение параметров прибора из выбранного варианта (ТЗ 2.4, «порядок не важен»). */
 export function instrumentAutoFill(
@@ -138,6 +63,16 @@ export function optionsForField(field: LabDetail["schema"]["fields"][number], sc
     return (schema.instruments?.[role]?.variants ?? []).map((v) => v.name);
   }
   return field.static_options ?? [];
+}
+
+/** Шаг кнопок-стрелок = минимальной цене деления прибора (из YAML `step`). */
+function stepForField(field: LabDetail["schema"]["fields"][number], schema: Schema): number | undefined {
+  if (field.step !== undefined) return field.step;
+  const role = field.auto_from?.replace("instrument.", "");
+  if (!role) return undefined;
+  const division = (schema.instruments?.[role]?.variants ?? [])[0]?.division;
+  const parsed = division !== undefined ? Number(division.replace(",", ".")) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 // -------------------------------------------------------------------- renderer
@@ -238,69 +173,54 @@ export default function ReportForm({
         };
 
         let input: React.ReactNode;
-        switch (field.type) {
-          case "calc":
-          case "derived_text": {
-            const isCalc = field.type === "calc";
-            input = (
-              <TextField
-                {...commonProps}
-                label={label}
-                value={values[field.key] ?? ""}
-                slotProps={{ input: { readOnly: true } }}
-                helperText={error?.message ?? undefined}
-                error={Boolean(error)}
-                type={isCalc ? "text" : "text"}
-              />
-            );
-            break;
-          }
-          case "select": {
-            const options = optionsForField(field, schema);
-            input = (
-              <TextField
-                {...commonProps}
-                label={label}
-                value={values[field.key] ?? ""}
-                onChange={(e) => {
-                  onValueChange(field.key, e.target.value);
-                  const autoRole = field.auto_from?.replace("instrument.", "");
-                  if (onSelectChange && autoRole) onSelectChange(field.key, autoRole, e.target.value);
-                }}
-                select
-                SelectProps={{ native: true }}
-                helperText={error?.message ?? undefined}
-                error={Boolean(error)}
-              >
-                <option value="" />
-                {options.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </TextField>
-            );
-            break;
-          }
-          default: {
-            // number | text | unit
-            const numeric = field.type === "number";
-            const unitOnly = field.auto_from !== undefined && field.type === "unit";
-            input = (
-              <TextField
-                {...commonProps}
-                label={label}
-                type={numeric ? "number" : "text"}
-                value={values[field.key] ?? ""}
-                onChange={(e) => onValueChange(field.key, e.target.value === "" ? null : e.target.value)}
-                multiline={field.multiline}
-                rows={field.multiline ? 4 : undefined}
-                inputProps={unitOnly ? { readOnly: true } : undefined}
-                helperText={error?.message ?? undefined}
-                error={Boolean(error)}
-              />
-            );
-          }
+        if (field.type === "select") {
+          const options = optionsForField(field, schema);
+          input = (
+            <TextField
+              {...commonProps}
+              label={label}
+              value={values[field.key] ?? ""}
+              onChange={(e) => {
+                onValueChange(field.key, e.target.value);
+                const autoRole = field.auto_from?.replace("instrument.", "");
+                if (onSelectChange && autoRole) onSelectChange(field.key, autoRole, e.target.value);
+              }}
+              select
+              SelectProps={{ native: true }}
+              helperText={error?.message ?? undefined}
+              error={Boolean(error)}
+            >
+              <option value="" />
+              {options.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </TextField>
+          );
+        } else {
+          // number | text | unit | calc | derived_text — все редактируемы студентом
+          const numeric = field.type === "number";
+          const unitOnly = field.auto_from !== undefined && field.type === "unit";
+          const step = numeric ? stepForField(field, schema) : undefined;
+          const inputProps: Record<string, unknown> = {};
+          if (unitOnly) inputProps.readOnly = true;
+          if (step !== undefined) inputProps.step = step;
+          input = (
+            <TextField
+              {...commonProps}
+              label={label}
+              type={numeric ? "number" : "text"}
+              value={values[field.key] ?? ""}
+              onChange={(e) => onValueChange(field.key, e.target.value === "" ? null : e.target.value)}
+              multiline={field.multiline}
+              rows={field.multiline ? 4 : undefined}
+              inputProps={inputProps}
+              className={numeric && step === undefined ? "no-spinner" : undefined}
+              helperText={error?.message ?? undefined}
+              error={Boolean(error)}
+            />
+          );
         }
 
         return (

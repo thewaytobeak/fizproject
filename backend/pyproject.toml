@@ -37,7 +37,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 # B008 — `Depends(...)` в аргументах по умолчанию — идиома FastAPI;
-# BLE001/S110/S112 — намеренные `try/except Exception` для graceful degradation (ТЗ 4.3).
+# BLE001/S110/S112 — намеренные `try/except Exception` для graceful degradation.
 ignore = ["B008", "BLE001", "S110", "S112", "SIM102"]
 
 [tool.ruff.lint.per-file-ignores]

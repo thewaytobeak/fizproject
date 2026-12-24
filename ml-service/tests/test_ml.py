@@ -32,7 +32,7 @@ def _payload(text: str, checklist=None, extras=None):
         "other_conclusions": [],
         "similarity_threshold_percent": 80,
         "reference_similarity_threshold": 0.7,
-        **(extras or {}),
+        **(extras or {})
     }
 
 
@@ -72,7 +72,7 @@ def test_typos_and_rephrasing_passed(ml_client):
     )
     data = ml_client.post("/llm/check-conclusions", json=_payload(text)).json()
     covered = {r["id"]: r["covered"] for r in data["checklist_results"]}
-    # опечатки и перефразирование не считаются нарушением (ТЗ 3.1)
+    # опечатки и перефразирование не считаются нарушением
     assert covered["measured_mass_diameter_height"] is True
     assert covered["material_identified"] is True
     assert covered["dominant_error_source"] is True
@@ -163,7 +163,7 @@ def test_code_block_json_accepted(monkeypatch, ml_client):
     assert data["status"] == "ok" and data["all_required_covered"] is True
 
 
-# --------------------------------------------------------------- similarity (ТЗ 3.2)
+# --------------------------------------------------------------- similarity
 def test_similarity_high_copies_detected():
     text_a = "В работе измерены масса, диаметр и высота образца цилиндрической формы и определена плотность стали"
     text_b = "В работе измерены маса, диамерт и высота образца цилиндрической формы и определена плотность стали"
@@ -184,7 +184,7 @@ def test_reference_similarity_range():
     assert 0.0 <= value <= 1.0
 
 
-# --------------------------------------------------------------- ANN (ТЗ 3 п.4)
+# --------------------------------------------------------------- ANN
 def _png_bytes() -> bytes:
     from PIL import Image
 

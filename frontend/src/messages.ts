@@ -1,6 +1,6 @@
 /**
- * Exact user-facing Russian strings from the specification (ТЗ).
- * Mirrors backend/app/messages.py — single source of truth (see DECISIONS.md).
+ * Exact user-facing Russian strings from the specification.
+ * Mirrors backend/app/messages.py — single source of truth.
  */
 export const MSG = {
   MEASUREMENTS_OK: "измерения успешно выполнены",

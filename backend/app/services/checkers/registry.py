@@ -1,4 +1,4 @@
-"""Checker registry — adding a new lab needs no core edits (ТЗ «модульность»)."""
+"""Checker registry — adding a new lab needs no core edits."""
 from collections.abc import Callable
 
 _CHECKERS: dict[int, type] = {}
@@ -20,7 +20,7 @@ def register_defaults() -> None:
 
 def get_checker(lab_number: int):
     register_defaults()
-    # ID protocol error  — labs without dedicated code fall back to the config-driven base
+    # ID protocol error — labs without dedicated code fall back to the config-driven base
     cls = _CHECKERS.get(lab_number)
     if cls is None:
         from .base import BaseChecker

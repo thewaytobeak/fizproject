@@ -1,4 +1,4 @@
-"""Graceful degradation ML (ТЗ 4.3): при падении LLM/ANN отчет всё равно отправлен,
+"""Graceful degradation ML: при падении LLM/ANN отчет всё равно отправлен
 в report_field_errors появляются надписи «Проверьте … вручную!», пайплайн не ломается."""
 import pytest
 from sqlalchemy import select
@@ -10,19 +10,8 @@ from app.services import ml_client, orchestrator
 
 from .conftest import auth, login
 
-FULL_VALUES = {
-    "sample_number": 27, "mass_name": "Весы электронные цифровые ВК-300", "mass_limit": 300, "mass_limit_unit": "г",
-    "mass_division": 0.01, "mass_division_unit": "г", "mass_theta": 0.005, "mass_theta_unit": "г",
-    "dia_name": "Микрометр", "dia_limit": 25, "dia_limit_unit": "мм", "dia_division": 0.01,
-    "dia_division_unit": "мм", "dia_theta": 0.004, "dia_theta_unit": "мм",
-    "mass_m": 47.3, "theta_m_reading": 0.005,
-    "d_1": 15.95, "d_2": 15.94, "d_3": 15.96, "d_4": 15.96, "d_5": 15.94, "theta_d_reading": 0.004,
-    "h_1": 30.2, "h_2": 30.2, "h_3": 30.1, "h_4": 30.2, "h_5": 30.2, "theta_h_reading": 0.004,
-    "delta_m": 0.0078, "d_mean": 15.95, "dia_sum": 0.0004, "s_d": 0.0045, "eps_d": 0.0124, "delta_d": 0.0130,
-    "h_mean": 30.18, "height_sum": 0.008, "s_h": 0.0199, "eps_h": 0.0552, "delta_h": 0.0555,
-    "density": 7844, "gamma": 0.0025, "delta_rho": 20,
-    "conclusion": "Вывод студента",
-}
+# Все вычисленные поля студент вводит сам (совпадает с GOOD_LAB1 из test_checkers.py)
+from .test_checkers import GOOD_LAB1 as FULL_VALUES
 
 
 def _store_fields(report_id: int) -> None:
@@ -82,7 +71,7 @@ def test_llm_crash_report_still_submitted_with_manual_warning(client, seeded_use
         ), errors
         runs = db.scalars(select(MLRun).where(MLRun.report_id == report_id)).all()
         assert any(r.kind == "llm_conclusions" and r.status in ("error", "ok") for r in runs)
-        # отчет остался в статусе submitted (отправлен преподавателю)
+        # отчет остался в статусе submitted (отправлен)
         report = db.get(LabReport, report_id)
         assert report.status == "submitted"
 
@@ -113,7 +102,7 @@ def test_llm_uncovered_required_item(client, seeded_users, monkeypatch):
 
 
 def test_cross_student_similarity_message(client, seeded_users, monkeypatch):
-    """Сообщение «Вывод аналогичен на …% отчету Фамилия И.О., группа XX-XXXXXX» (ТЗ 3.2)."""
+    """Сообщение «Вывод аналогичен на …% отчету Фамилия И.О., группа XX-XXXXXX»."""
     token = login(client, "student1", "student123")
     report_id = _submitted_report(client, token, 1)
     _run_check_with(

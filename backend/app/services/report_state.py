@@ -1,6 +1,7 @@
 """Report state machine: draft → submitted → (graded | returned) → submitted …
 
-Transition rules are validated centrally (ТЗ 4.2 «машина состояний»).
+
+Transition rules are validated centrally.
 """
 ALLOWED = {
     "draft": {"submitted"},

@@ -1,6 +1,7 @@
 """Base checker with config-driven validations shared by all labs.
 
-Per-lab checkers are separate scripts (ТЗ 3); common logic lives here and is
+
+Per-lab checkers are separate scripts; common logic lives here and is
 driven entirely by the YAML configs in `backend/labs/`.
 """
 import numbers
@@ -142,7 +143,7 @@ class BaseChecker(ABC):
     # ------------------------------------------------------------- required fill
     def check_required(self, ctx: dict, result: CheckResult, measurement_only: bool = False) -> None:
         for fld in self.config.get("fields", []):
-            if fld.get("type") in ("section", "notice", "formula", "derived_text"):
+            if fld.get("type") in ("section", "notice", "formula"):
                 continue
             if measurement_only and not fld.get("measurement"):
                 continue
@@ -289,7 +290,7 @@ class BaseChecker(ABC):
                 result,
                 v,
                 [v["field"]],
-                f"Не соответствует данным приложения для образца №{sample} (≈{ref_val})",
+                f"Не соответствует данным приложения для образца №{sample}",
             )
 
     def _val_unit_range(self, ctx: dict, result: CheckResult, v: dict, tol: float) -> None:
@@ -403,10 +404,10 @@ class BaseChecker(ABC):
             env[f["key"]] = value  # later fields compute over the student's own outputs
             student_val = self.num(ctx, f["key"])
             if student_val is None:
-                continue  # empty computed fields are auto-filled client-side; submit flags emptiness
+                continue  # пустое поле помечено check_required; значения calc/derived_text вводит студент
             targets = [value]
             if f["key"] in rounding_keys:
-                # поля погрешности допускают округление до первой значащей цифры (ТЗ 3 п.2)
+                # поля погрешности допускают округление до первой значащей цифры
                 try:
                     targets.append(rounding_check.round_to_first_significant(value))
                 except (ValueError, OverflowError):

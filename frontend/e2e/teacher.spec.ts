@@ -1,5 +1,5 @@
 /**
- * E2E: teacher pipeline (ТЗ 2.6)
+ * E2E: teacher pipeline
  * grouped list → open report → ПКМ «отметить как верное» / «оставить комментарий»
  * → «выставить оценку:» → «оценка: 5»; second suite: «отправить на доработку».
  */

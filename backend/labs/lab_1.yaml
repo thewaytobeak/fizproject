@@ -4,17 +4,19 @@ lab:
   title: "Определение плотности твердых тел правильной формы"
   enabled: true
   description: >-
-    Измерение массы, диаметра и высоты металлического образца, расчет плотности,
+    Измерение массы, диаметра и высоты образца, расчет плотности,
     оценка погрешности и идентификация материала.
   conclusion_field_key: conclusion
   calc_deviation_threshold_percent: 5.0
-  # |d_i - <d>| <= limit * <d> ; xls 0.05 (older xls used 0.01) — DECISIONS.md #1
-  outlier_limit_percent: 0.05
+  # Пределы отклонения отдельных измерений от среднего (из 1_with_data.xlsx):
+  # d_i − ⟨d⟩ ≤ 0,01⟨d⟩; h_i − ⟨h⟩ ≤ 0,05⟨h⟩
+  outlier_limit_percent: 0.01
 
-# ---- Приборы: студент указывает параметры одного из вариантов (порядок не важен) ----
+# ---- Средства измерений: 3 прибора из таблицы отчета (1_with_data.xlsx) ----
+# θ_осн = цена деления шкалы; θ_отс = предел основной погрешности
 instruments:
-  mass:
-    label: "Весы электронные цифровые"
+  scale:
+    label: "Весы электронные цифровые ВК-300"
     variants:
       - name: "Весы электронные цифровые ВК-300"
         limit: "300"
@@ -23,22 +25,8 @@ instruments:
         division_unit: "г"
         theta: "0.005"
         theta_unit: "г"
-      - name: "Весы электронные цифровые ВЭУ-200"
-        limit: "200"
-        limit_unit: "г"
-        division: "0.002"
-        division_unit: "г"
-        theta: "0.005"
-        theta_unit: "г"
-      - name: "Весы электронные цифровые"
-        limit: "500"
-        limit_unit: "г"
-        division: "0.001"
-        division_unit: "г"
-        theta: "0.001"
-        theta_unit: "г"
-  dia:
-    label: "Измеритель диаметра и высоты"
+  micrometer:
+    label: "Микрометр"
     variants:
       - name: "Микрометр"
         limit: "25"
@@ -47,122 +35,145 @@ instruments:
         division_unit: "мм"
         theta: "0.004"
         theta_unit: "мм"
+  caliper:
+    label: "Штангенциркуль"
+    variants:
       - name: "Штангенциркуль"
-        limit: "120-250"
+        limit: "250"
         limit_unit: "мм"
-        division: "0.02-0.1"
+        division: "0.05"
         division_unit: "мм"
-        theta: "=division"   # θ_осн = цене деления
+        theta: "=division"
         theta_unit: "мм"
 
-# ---- Порядок и содержимое страницы = 1:1 с pdf/xls отчета ----
+# ---- Порядок и содержимое страницы = 1:1 с бумажным отчетом ----
+# Все средние, СКО, искомые величины и погрешности рассчитывает и вводит СТУДЕНТ
 fields:
-  - { key: sec_sample, type: section, label: "Образец и приборы" }
-  - { key: sample_number, type: number, label: "Образец №", measurement: true, required: true, min: 0, max: 73 }
-  - { key: mass_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.mass", auto_from: "instrument.mass" }
-  - { key: mass_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.mass" }
-  - { key: mass_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.mass" }
-  - { key: mass_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.mass" }
-  - { key: mass_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.mass" }
-  - { key: mass_theta, type: number, label: "θ осн", table_group: "instruments", auto_from: "instrument.mass" }
-  - { key: mass_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.mass" }
-  - { key: dia_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.dia", auto_from: "instrument.dia" }
-  - { key: dia_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.dia" }
-  - { key: dia_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.dia" }
-  - { key: dia_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.dia" }
-  - { key: dia_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.dia" }
-  - { key: dia_theta, type: number, label: "θ осн", table_group: "instruments", auto_from: "instrument.dia" }
-  - { key: dia_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.dia" }
+  - { key: sec_inst, type: section, label: "2. Средства измерений и их характеристики" }
+  - { key: scale_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.scale", auto_from: "instrument.scale" }
+  - { key: scale_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.scale", step: 1 }
+  - { key: scale_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.scale" }
+  - { key: scale_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.scale", step: 0.001 }
+  - { key: scale_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.scale" }
+  - { key: scale_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.scale", step: 0.001 }
+  - { key: scale_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.scale" }
+  - { key: micrometer_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.micrometer", auto_from: "instrument.micrometer" }
+  - { key: micrometer_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.micrometer", step: 1 }
+  - { key: micrometer_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.micrometer" }
+  - { key: micrometer_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.micrometer", step: 0.01 }
+  - { key: micrometer_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.micrometer" }
+  - { key: micrometer_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.micrometer", step: 0.001 }
+  - { key: micrometer_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.micrometer" }
+  - { key: caliper_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.caliper", auto_from: "instrument.caliper" }
+  - { key: caliper_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.caliper", step: 1 }
+  - { key: caliper_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.caliper" }
+  - { key: caliper_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.caliper", step: 0.01 }
+  - { key: caliper_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.caliper" }
+  - { key: caliper_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.caliper", step: 0.01 }
+  - { key: caliper_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.caliper" }
 
-  - { key: sec_mass, type: section, label: "3.1. Масса" }
-  - { key: mass_m, type: number, label: "m, г", measurement: true, required: true }
-  - { key: theta_m_reading, type: number, label: "θ отс, г", measurement: true, required: true }
+  - { key: sample_number, type: number, label: "Образец №", measurement: true, required: true, min: 1, max: 73, step: 1 }
+
+  - { key: sec_mass, type: section, label: "3.1. Измерение массы образца" }
+  - { key: mass_m, type: number, label: "m, г", measurement: true, required: true, step: 0.01 }
   - key: delta_m
     type: calc
     label: "Δm, г"
-    latex: "\\Delta m = 1{,}1\\sqrt{\\theta_{осн}^2 + \\theta_{отс}^2}"
+    required: true
+    latex: "\\Delta m = 1{,}1\\sqrt{\\left(\\dfrac{\\theta_{осн}}{2}\\right)^2 + \\theta_{отс}^2}"
 
-  - { key: sec_dia, type: section, label: "3.2. Диаметр" }
-  - { key: d_1, type: number, label: "d₁, мм", measurement: true, required: true, col: 1 }
-  - { key: d_2, type: number, label: "d₂, мм", measurement: true, required: true, col: 1 }
-  - { key: d_3, type: number, label: "d₃, мм", measurement: true, required: true, col: 1 }
-  - { key: d_4, type: number, label: "d₄, мм", measurement: true, required: true, col: 1 }
-  - { key: d_5, type: number, label: "d₅, мм", measurement: true, required: true, col: 1 }
-  - { key: theta_d_reading, type: number, label: "θ отс, мм", measurement: true, required: true }
+  - { key: sec_dia, type: section, label: "3.2. Измерение диаметра" }
+  - { key: d_1, type: number, label: "d₁, мм", measurement: true, required: true, col: 1, step: 0.01 }
+  - { key: d_2, type: number, label: "d₂, мм", measurement: true, required: true, col: 1, step: 0.01 }
+  - { key: d_3, type: number, label: "d₃, мм", measurement: true, required: true, col: 1, step: 0.01 }
+  - { key: d_4, type: number, label: "d₄, мм", measurement: true, required: true, col: 1, step: 0.01 }
+  - { key: d_5, type: number, label: "d₅, мм", measurement: true, required: true, col: 1, step: 0.01 }
   - key: d_mean
     type: calc
     label: "⟨d⟩, мм"
+    required: true
     latex: "\\langle d\\rangle = \\dfrac{d_1+\\dots+d_5}{5}"
   - key: dia_sum
     type: calc
     label: "Σ(dᵢ−⟨d⟩)², мм²"
+    required: true
     latex: "\\sum (d_i - \\langle d\\rangle)^2"
   - key: s_d
     type: calc
     label: "S_⟨d⟩, мм"
+    required: true
     latex: "S_{\\langle d\\rangle} = \\sqrt{\\dfrac{\\sum (d_i - \\langle d\\rangle)^2}{20}}"
   - key: eps_d
     type: calc
     label: "ε_d, мм"
+    required: true
     latex: "\\varepsilon_d = 2{,}77 \\cdot S_{\\langle d\\rangle}"
   - key: delta_d
     type: calc
     label: "Δd, мм"
+    required: true
     latex: "\\Delta d = \\sqrt{\\varepsilon_d^2 + \\theta_d^2}"
-  - { key: result_d, type: derived_text, label: "Результат: ⟨d⟩ ± Δd, мм", readonly_expr: "d_mean ± delta_d" }
+  - { key: result_d, type: derived_text, label: "Результат: ⟨d⟩ ± Δd, мм", required: true }
 
-  - { key: sec_h, type: section, label: "3.3. Высота" }
-  - { key: h_1, type: number, label: "h₁, мм", measurement: true, required: true, col: 1 }
-  - { key: h_2, type: number, label: "h₂, мм", measurement: true, required: true, col: 1 }
-  - { key: h_3, type: number, label: "h₃, мм", measurement: true, required: true, col: 1 }
-  - { key: h_4, type: number, label: "h₄, мм", measurement: true, required: true, col: 1 }
-  - { key: h_5, type: number, label: "h₅, мм", measurement: true, required: true, col: 1 }
-  - { key: theta_h_reading, type: number, label: "θ отс, мм", measurement: true, required: true }
+  - { key: sec_h, type: section, label: "3.3. Измерение высоты образца" }
+  - { key: h_1, type: number, label: "h₁, мм", measurement: true, required: true, col: 1, step: 0.05 }
+  - { key: h_2, type: number, label: "h₂, мм", measurement: true, required: true, col: 1, step: 0.05 }
+  - { key: h_3, type: number, label: "h₃, мм", measurement: true, required: true, col: 1, step: 0.05 }
+  - { key: h_4, type: number, label: "h₄, мм", measurement: true, required: true, col: 1, step: 0.05 }
+  - { key: h_5, type: number, label: "h₅, мм", measurement: true, required: true, col: 1, step: 0.05 }
   - key: h_mean
     type: calc
     label: "⟨h⟩, мм"
+    required: true
     latex: "\\langle h\\rangle = \\dfrac{h_1+\\dots+h_5}{5}"
   - key: height_sum
     type: calc
     label: "Σ(hᵢ−⟨h⟩)², мм²"
+    required: true
     latex: "\\sum (h_i - \\langle h\\rangle)^2"
   - key: s_h
     type: calc
     label: "S_⟨h⟩, мм"
+    required: true
     latex: "S_{\\langle h\\rangle} = \\sqrt{\\dfrac{\\sum (h_i - \\langle h\\rangle)^2}{20}}"
   - key: eps_h
     type: calc
     label: "ε_h, мм"
+    required: true
     latex: "\\varepsilon_h = 2{,}77 \\cdot S_{\\langle h\\rangle}"
   - key: delta_h
     type: calc
     label: "Δh, мм"
+    required: true
     latex: "\\Delta h = \\sqrt{\\varepsilon_h^2 + \\theta_h^2}"
-  - { key: result_h, type: derived_text, label: "Результат: ⟨h⟩ ± Δh, мм", readonly_expr: "h_mean ± delta_h" }
+  - { key: result_h, type: derived_text, label: "Результат: ⟨h⟩ ± Δh, мм", required: true }
 
-  - { key: sec_density, type: section, label: "4. Плотность" }
+  - { key: sec_density, type: section, label: "4–6. Расчет искомой величины в СИ" }
   - key: density
     type: calc
     label: "ρ, кг/м³"
-    latex: "\\langle\\rho\\rangle = \\dfrac{4m\\cdot10^6}{\\pi\\langle d\\rangle^2\\langle h\\rangle}"
+    required: true
+    latex: "\\langle\\rho\\rangle = \\dfrac{4m}{\\pi\\langle d\\rangle^2\\langle h\\rangle}"
   - key: gamma
     type: calc
     label: "γ"
+    required: true
     latex: "\\gamma = \\sqrt{\\left(\\dfrac{\\Delta m}{m}\\right)^2 + \\left(\\dfrac{2\\Delta d}{\\langle d\\rangle}\\right)^2 + \\left(\\dfrac{\\Delta h}{\\langle h\\rangle}\\right)^2}"
   - key: delta_rho
     type: calc
     label: "Δρ, кг/м³"
+    required: true
     latex: "\\Delta\\rho = \\gamma\\cdot\\langle\\rho\\rangle"
-  - { key: rho_result, type: derived_text, label: "Результат: ρ = (⟨ρ⟩ ± Δρ) кг/м³", readonly_expr: "density ± delta_rho" }
+  - { key: rho_result, type: derived_text, label: "7. Окончательный результат: ρ = (⟨ρ⟩ ± Δρ) кг/м³", required: true }
 
   - { key: sec_conclusion, type: section, label: "8. Выводы" }
   - { key: conclusion, type: text, label: "Выводы", required: true, multiline: true }
 
-# ---- Расчетные поля (безопасный вычислитель, ошибка «красный/желтый») ----
+# ---- Расчетные формулы серверной проверки (студент вводит свои значения) ----
 calc_fields:
   - key: delta_m
-    expr: "1.1*sqrt(mass_theta**2 + theta_m_reading**2)"
-    deps: [mass_theta, theta_m_reading]
+    expr: "1.1*sqrt((scale_division/2)**2 + scale_theta**2)"
+    deps: [scale_division, scale_theta]
   - key: d_mean
     expr: "(d_1+d_2+d_3+d_4+d_5)/5"
     deps: [d_1, d_2, d_3, d_4, d_5]
@@ -176,8 +187,8 @@ calc_fields:
     expr: "2.77*s_d"
     deps: [s_d]
   - key: delta_d
-    expr: "sqrt(eps_d**2 + dia_theta**2)"
-    deps: [eps_d, dia_theta]
+    expr: "sqrt(eps_d**2 + micrometer_theta**2)"
+    deps: [eps_d, micrometer_theta]
   - key: h_mean
     expr: "(h_1+h_2+h_3+h_4+h_5)/5"
     deps: [h_1, h_2, h_3, h_4, h_5]
@@ -191,8 +202,8 @@ calc_fields:
     expr: "2.77*s_h"
     deps: [s_h]
   - key: delta_h
-    expr: "sqrt(eps_h**2 + dia_theta**2)"
-    deps: [eps_h, dia_theta]
+    expr: "sqrt(eps_h**2 + caliper_theta**2)"
+    deps: [eps_h, caliper_theta]
   - key: density
     expr: "4*mass_m*1000000/(3.1416*d_mean*d_mean*h_mean)"
     deps: [mass_m, d_mean, h_mean]
@@ -223,13 +234,13 @@ validators:
   - kind: deviation_from_mean
     values: [d_1, d_2, d_3, d_4, d_5]
     mean: d_mean
-    limit_fraction_of_mean: 0.05   # xls 0.05 (older 0.01)
+    limit_fraction_of_mean: 0.01     # 1_with_data.xlsx: d_i − ⟨d⟩ ≤ 0,01⟨d⟩
     phase: measurement
     message: "Одно из измерений диаметра сильно отклоняется от среднего"
   - kind: deviation_from_mean
     values: [h_1, h_2, h_3, h_4, h_5]
     mean: h_mean
-    limit_fraction_of_mean: 0.05
+    limit_fraction_of_mean: 0.05     # 1_with_data.xlsx: h_i − ⟨h⟩ ≤ 0,05⟨h⟩
     phase: measurement
     message: "Одно из измерений высоты сильно отклоняется от среднего"
   - kind: sum_not_zero

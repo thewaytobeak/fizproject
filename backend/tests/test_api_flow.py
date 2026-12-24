@@ -1,22 +1,10 @@
 """Integration API flow: регистрация → модерация → логин → автосохранение →
-проверка измерений (успех/ошибка) → отправка (idempotency 409) → кабинет преподавателя → оценка/возврат.
+проверка измерений (успех/ошибка) → отправка (idempotency 409) → список отчетов → оценка/возврат.
 """
 from .conftest import auth, login
 
-GOOD_VALUES = {
-    "sample_number": 27,
-    "mass_name": "Весы электронные цифровые ВК-300", "mass_limit": 300, "mass_limit_unit": "г",
-    "mass_division": 0.01, "mass_division_unit": "г", "mass_theta": 0.005, "mass_theta_unit": "г",
-    "dia_name": "Микрометр", "dia_limit": 25, "dia_limit_unit": "мм", "dia_division": 0.01,
-    "dia_division_unit": "мм", "dia_theta": 0.004, "dia_theta_unit": "мм",
-    "mass_m": 47.3, "theta_m_reading": 0.005,
-    "d_1": 15.95, "d_2": 15.94, "d_3": 15.96, "d_4": 15.96, "d_5": 15.94, "theta_d_reading": 0.004,
-    "h_1": 30.2, "h_2": 30.2, "h_3": 30.1, "h_4": 30.2, "h_5": 30.2, "theta_h_reading": 0.004,
-    "delta_m": 0.0078, "d_mean": 15.95, "dia_sum": 0.0004, "s_d": 0.0045, "eps_d": 0.0124, "delta_d": 0.0130,
-    "h_mean": 30.18, "height_sum": 0.008, "s_h": 0.0199, "eps_h": 0.0552, "delta_h": 0.0555,
-    "density": 7844, "gamma": 0.0025, "delta_rho": 20,
-    "conclusion": "Короткий вывод",
-}
+# Все вычисленные поля студент вводит сам (совпадает с GOOD_LAB1 из test_checkers.py)
+from .test_checkers import GOOD_LAB1 as GOOD_VALUES
 
 
 def _register_and_confirm(client):
@@ -62,7 +50,7 @@ def test_full_student_teacher_flow(client, seeded_users):
     # ---- восстановление после «перезагрузки»
     restored = client.get(f"/reports/{report_id}", headers=auth(student_token)).json()
     restored_map = {f["field_key"]: f["value"] for f in restored["fields"]}
-    assert restored_map["mass_m"] == 47.3
+    assert restored_map["mass_m"] == 47.27
 
     # ---- проверка измерений: успех
     check = client.post(f"/reports/{report_id}/check-measurements", headers=auth(student_token))
@@ -94,7 +82,7 @@ def test_full_student_teacher_flow(client, seeded_users):
     assert submit.status_code == 200
     assert submit.json()["message"] == "Отчет успешно отправлен"
 
-    # ---- идемпотентность: повторный submit → 409 с точным сообщением ТЗ
+    # ---- идемпотентность: повторный submit → 409 с точным сообщением
     again = client.post(f"/reports/{report_id}/submit", headers=auth(student_token))
     assert again.status_code == 409
     assert again.json()["detail"] == "Отчет по данной лабораторной работе находится на проверке преподавателя"
@@ -104,18 +92,18 @@ def test_full_student_teacher_flow(client, seeded_users):
     assert reopen.status_code == 409
     assert reopen.json()["detail"] == "Отчет по данной лабораторной работе находится на проверке преподавателя"
 
-    # ---- кабинет преподавателя: группировка
+    # ---- список отчетов: группировка
     grouped = client.get("/teacher/reports", headers=auth(teacher_token)).json()
     target = next(r for r in grouped if r["report_id"] == report_id)
     assert target["student_fio"] == "Тестов Тест Тестович"
     assert target["submitted_at"] is not None
 
-    # ---- другой преподаватель не видит
+    # ---- другой пользователь не видит
     token2 = login(client, "olga.sitelova", "teacher2") if False else None
     other_teacher = seeded_users["teacher"]  # only one teacher seeded here
     del token2, other_teacher
 
-    # ---- преподаватель: пометка + комментарий + оценка
+    # ---- пометка + комментарий + оценка
     mark = client.post(
         f"/reports/{report_id}/overrides",
         json={"field_key": "mass_m", "override_type": "mark_incorrect"},
@@ -183,7 +171,7 @@ def test_grade_requires_value(client, seeded_users):
 
 
 def test_rbac_isolation(client, seeded_users):
-    """Студент видит только свои отчеты; преподаватель — только своих студентов."""
+    """Студент видит только свои отчеты; пользователь — только своих студентов."""
     s1 = login(client, "student1", "student123")
     s2 = login(client, "student2", "student123")
     labs = client.get("/labs", headers=auth(s1)).json()
@@ -192,7 +180,7 @@ def test_rbac_isolation(client, seeded_users):
     # чужой отчет недоступен
     forbidden = client.get(f"/reports/{report['id']}", headers=auth(s1))
     assert forbidden.status_code == 403
-    # преподаватель другого студента тоже не видит
+    # пользователь другого студента тоже не видит
     teacher_token = login(client, "ivan.petrov", "teacher123")
     allowed = client.get(f"/reports/{report['id']}", headers=auth(teacher_token))
     assert allowed.status_code == 200

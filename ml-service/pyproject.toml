@@ -27,7 +27,7 @@ testpaths = ["tests"]
 line-length = 110
 
 [tool.ruff.lint]
-# BLE001 — намеренный `except Exception` в ML-эндпоинтах (graceful degradation, ТЗ 4.3)
+# BLE001 — намеренный `except Exception` в ML-эндпоинтах (graceful degradation)
 ignore = ["BLE001", "S110", "S112", "SIM102"]
 
 [tool.ruff.lint.per-file-ignores]

@@ -1,4 +1,5 @@
-"""Seed script: admin, moderator, teachers, groups, students, labs, demo reports (ТЗ 4.1).
+"""Seed script: admin, moderator, teachers, groups, students, labs, demo reports.
+
 
 Run as `python -m app.seed` (idempotent).
 """
@@ -99,26 +100,30 @@ def seed_demo_reports(db, teacher: User, lab_by_number: dict, students: list[Use
         report1 = report_for(s1, lab1)
         values1 = {
             "sample_number": 27,
-            "mass_name": "Весы электронные цифровые ВК-300",
-            "mass_limit": 300, "mass_limit_unit": "г", "mass_division": 0.01, "mass_division_unit": "г", "mass_theta": 0.005, "mass_theta_unit": "г",
-            "dia_name": "Микрометр",
-            "dia_limit": 25, "dia_limit_unit": "мм", "dia_division": 0.01, "dia_division_unit": "мм", "dia_theta": 0.004, "dia_theta_unit": "мм",
-            "mass_m": 47.3, "theta_m_reading": 0.005,
-            "d_1": 15.95, "d_2": 15.94, "d_3": 15.96, "d_4": 15.95, "d_5": 15.95,
-            "theta_d_reading": 0.004,
-            "h_1": 30.2, "h_2": 30.2, "h_3": 30.1, "h_4": 30.2, "h_5": 30.2,
-            "theta_h_reading": 0.004,
-            "delta_m": 0.0084, "d_mean": 15.95, "dia_sum": 0.0004, "s_d": 0.0044, "eps_d": 0.0123, "delta_d": 0.0129,
-            "h_mean": 30.18, "height_sum": 0.008, "s_h": 0.0199, "eps_h": 0.0552, "delta_h": 0.0553,
-            "density": 7831.5, "gamma": 0.0041, "delta_rho": 32.4,
+            "scale_name": "Весы электронные цифровые ВК-300",
+            "scale_limit": 300, "scale_limit_unit": "г", "scale_division": 0.01, "scale_division_unit": "г", "scale_theta": 0.005, "scale_theta_unit": "г",
+            "micrometer_name": "Микрометр",
+            "micrometer_limit": 25, "micrometer_limit_unit": "мм", "micrometer_division": 0.01, "micrometer_division_unit": "мм",
+            "micrometer_theta": 0.004, "micrometer_theta_unit": "мм",
+            "caliper_name": "Штангенциркуль",
+            "caliper_limit": 250, "caliper_limit_unit": "мм", "caliper_division": 0.05, "caliper_division_unit": "мм",
+            "caliper_theta": 0.05, "caliper_theta_unit": "мм",
+            "mass_m": 47.27,
+            "d_1": 15.94, "d_2": 15.93, "d_3": 15.92, "d_4": 15.93, "d_5": 15.91,
+            "h_1": 30.0, "h_2": 30.05, "h_3": 30.1, "h_4": 30.1, "h_5": 30.05,
+            "delta_m": 0.00778, "d_mean": 15.926, "dia_sum": 0.00052, "s_d": 0.0051, "eps_d": 0.01412, "delta_d": 0.01468,
+            "result_d": "15.926 ± 0.01468",
+            "h_mean": 30.06, "height_sum": 0.007, "s_h": 0.01871, "eps_h": 0.05182, "delta_h": 0.0720,
+            "result_h": "30.06 ± 0.07664",
+            "density": 7889.0, "gamma": 0.00315, "delta_rho": 20,
+            "rho_result": "7889 ± 20 кг/м³",
             "conclusion": (
                 "В работе измерены масса, диаметр и высота стального образца. На основе измерений "
-                "определена плотность ρ = (7831 ± 32) кг/м³. Полученное значение соответствует стали "
-                "(7500–7900 кг/м³). Главный вклад в общую погрешность дает погрешность измерения высоты."
+                "определена плотность ρ = (7889 ± 20) кг/м³. Полученное значение соответствует стали "
+                "(7500–7900 кг/м³). Главный вклад в общую погрешность дает измерение высоты."
             ),
         }
-        measurement1 = {"sample_number", "mass_m", "theta_m_reading", "d_1", "d_2", "d_3", "d_4", "d_5",
-                        "theta_d_reading", "h_1", "h_2", "h_3", "h_4", "h_5", "theta_h_reading"}
+        measurement1 = {"sample_number", "mass_m", "d_1", "d_2", "d_3", "d_4", "d_5", "h_1", "h_2", "h_3", "h_4", "h_5"}
         set_fields(report1, values1, measurement1)
         report1.status = "submitted"
         report1.submitted_at = submitted_at
@@ -147,24 +152,27 @@ def seed_demo_reports(db, teacher: User, lab_by_number: dict, students: list[Use
             "barometer_division": 0.1, "barometer_division_unit": "гПа", "barometer_theta": 0.05, "barometer_theta_unit": "гПа",
             "thermometer_name": "Термометр ртутный", "thermometer_limit": 50, "thermometer_limit_unit": "°C",
             "thermometer_division": 0.2, "thermometer_division_unit": "°C", "thermometer_theta": 0.2, "thermometer_theta_unit": "°C",
-            "flask_name": "Стеклянная колба", "flask_limit": 300, "flask_limit_unit": "см³",
+            "flask_name": "Стеклянная колба", "flask_limit": 310, "flask_limit_unit": "см³",
             "flask_theta": 3, "flask_theta_unit": "см³",
             "label_c": "C", "label_k": "K", "label_a": "A", "label_b": "B",
-            "mass_1": 112.35, "mass_2": 112.05, "theta_m_reading": 0.003,
-            "pressure_1": 1005.0, "pressure_1_unit": "гПа", "pressure_diff": 92.0, "theta_p_reading": 0.2,
-            "temperature": 296.0, "theta_t_reading": 0.2, "theta_p1_reading": 0.05,
+            "mass_1": 100.28, "mass_2": 99.95,
+            "pressure_1": 971.2, "pressure_1_unit": "гПа", "pressure_diff": 95.0,
+            "temperature": 297.8,
             "pressure_1_factor": 981.5,
-            "delta_mass": 0.0037, "delta_pressure_diff": 0.3, "delta_temperature": 0.3, "delta_pressure_1": 0.1,
-            "molar_mass": 30.2, "density": 1.23, "gamma_m": 0.031, "delta_molar_mass": 0.9, "gamma_rho": 0.036, "delta_rho": 0.04,
+            "delta_mass": 0.0123, "delta_pressure_diff": 0.4535, "delta_temperature": 0.246, "delta_pressure_1": 0.0778,
+            "molar_mass": 0.028, "density": 1.11, "gamma_m": 0.0538, "delta_molar_mass": 0.002,
+            "gamma_rho": 0.0538, "delta_rho": 0.06,
+            "molar_mass_result": "0.028 ± 0.002 кг/моль",
+            "rho_result": "1.11 ± 0.06 кг/м³",
             "conclusion": (
-                "В работе определены молярная масса воздуха M = (30.2 ± 0.9) кг/моль и плотность "
-                "ρ = (1.23 ± 0.04) кг/м³. Полученное значение сравнено с табличным 29 г/моль: "
-                "расхождение 4% потому в пределах погрешности."
+                "В работе определены молярная масса воздуха M = (0,028 ± 0,002) кг/моль и плотность "
+                "ρ = (1,11 ± 0,06) кг/м³. Полученное значение сравнено с табличным 29 г/моль: "
+                "расхождение 2,6% находится в пределах погрешности измерений."
             ),
         }
         measurement8 = {
-            "label_c", "label_k", "label_a", "label_b", "mass_1", "mass_2", "theta_m_reading",
-            "pressure_1", "pressure_diff", "theta_p_reading", "temperature", "theta_t_reading", "theta_p1_reading",
+            "label_c", "label_k", "label_a", "label_b", "mass_1", "mass_2",
+            "pressure_1", "pressure_diff", "temperature",
         }
         set_fields(report8, values8, measurement8)
         report8.status = "submitted"
@@ -199,7 +207,7 @@ def main() -> None:
             status="active",
         )
 
-        # ---- teachers (ТЗ: список и пароли задает администратор)
+        # ---- teachers
         teacher1 = _get_or_create_user(
             db,
             role="teacher",

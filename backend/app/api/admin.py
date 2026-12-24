@@ -14,7 +14,7 @@ router = APIRouter()
 
 @router.post("/teachers", status_code=201, dependencies=[RoleAdmin])
 def create_teacher(payload: TeacherCreateIn, db=Depends(get_db)):
-    """Список преподавателей задается администратором (ТЗ 2.1)."""
+    """Список вариантов для регистрации задается администратором."""
     exists = db.scalar(select(User).where(User.login == payload.login))
     if exists:
         raise HTTPException(status.HTTP_409_CONFLICT, "Логин уже занят")

@@ -1,4 +1,4 @@
-"""Checker subsystem: one checker per lab (ТЗ 3 «отдельный скрипт проверки на каждый вид л/р»)."""
+"""Checker subsystem: one checker per lab."""
 from .base import BaseChecker, CheckResult, FieldErrorInfo
 from .lab1 import Lab1Checker
 from .lab8 import Lab8Checker

@@ -1,4 +1,4 @@
-"""Check that uncertainty is rounded to the FIRST significant digit (ТЗ 3.2)." """
+"""Check that uncertainty is rounded to the FIRST significant digit." """
 import math
 
 

@@ -11,7 +11,7 @@ import {
   Snackbar,
   Typography,
 } from "@mui/material";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
@@ -23,7 +23,7 @@ import {
   useReport,
   useSubmitReport,
 } from "../api/hooks";
-import ReportForm, { computeCalcFields, instrumentAutoFill, type FormValues } from "../components/ReportForm";
+import ReportForm, { instrumentAutoFill, type FormValues } from "../components/ReportForm";
 import { MSG } from "../messages";
 import { getErrorMessage } from "./error";
 import type { FieldErrorOut, ReportStatus } from "../types";
@@ -102,11 +102,6 @@ export default function StudentReportPage() {
   }, [lab.data]);
 
   const schema = lab.data?.schema;
-  const computed = useMemo(
-    () => (schema ? computeCalcFields(schema, values) : {}),
-    [schema, values],
-  );
-  const effective: FormValues = useMemo(() => ({ ...values, ...computed }), [values, computed]);
 
   // Автосохранение: после паузы 1.2с при изменении + каждые autosave_interval секунд
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -117,10 +112,10 @@ export default function StudentReportPage() {
       .filter((field) => !["section", "notice"].includes(field.type))
       .map((field) => ({
         field_key: field.key,
-        value: (effective[field.key] ?? null) as string | number | null,
+        value: (values[field.key] ?? null) as string | number | null,
       }));
     autosave.mutate(payload, { onSuccess: () => setSaveState("saved") });
-  }, [autosave, effective, reportId, schema]);
+  }, [autosave, values, reportId, schema]);
 
   useEffect(() => {
     if (reportId === null || !schema) return;
@@ -227,7 +222,7 @@ export default function StudentReportPage() {
 
       <ReportForm
         schema={schema}
-        values={effective}
+        values={values}
         onValueChange={handleChange}
         onSelectChange={handleSelectChange}
         errors={[...reportErrors, ...(checkResult?.errors ?? [])]}

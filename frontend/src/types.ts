@@ -57,6 +57,7 @@ export interface LabFieldDef {
   auto_from?: string; // "instrument.<role>"
   latex?: string;
   col?: number;
+  step?: number;
   sketch_label?: boolean;
   expected?: string;
   readonly_expr?: string;

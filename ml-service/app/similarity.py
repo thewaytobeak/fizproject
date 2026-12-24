@@ -1,4 +1,5 @@
-"""Cross-student plagiarism check and reference similarity (ТЗ 3.2).
+"""Cross-student plagiarism check and reference similarity.
+
 
 Fast local filter with rapidfuzz normalization (embedding models optional;
 LLM only for border cases — handled upstream via `borderline` details).

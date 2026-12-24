@@ -1,4 +1,4 @@
-"""Reports: get/autosave/submit/measurements + teacher grouped listing (ТЗ 2.3–2.6)."""
+"""Reports: get/autosave/submit/measurements + grouped listing."""
 import datetime as dt
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
@@ -79,7 +79,7 @@ def _report_out(db: Session, report: LabReport) -> ReportOut:
 
 @router.post("/reports/{lab_id}/open", response_model=ReportOut)
 def open_report(lab_id: int, user: User = CurrentUser, db: Session = Depends(get_db)):
-    """Открыть/создать отчет по л/р (студент). Заблокировано, пока «на проверке» (ТЗ 2.5)."""
+    """Открыть/создать отчет по л/р (студент). Заблокировано, пока «на проверке»."""
     lab = db.get(Lab, lab_id)
     if lab is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
@@ -113,7 +113,7 @@ def autosave(
     user: User = CurrentUser,
     db: Session = Depends(get_db),
 ):
-    """Автосохранение: upsert report_fields + snapshot (ТЗ 4.2)."""
+    """Автосохранение: upsert report_fields + snapshot."""
     report = get_report_or_403(report_id, user, db)
     if user.role == "student" and not report_state.is_editable(report.status):
         raise HTTPException(status.HTTP_409_CONFLICT, REPORT_BUSY)
@@ -188,7 +188,7 @@ def submit_report(
     db: Session = Depends(get_db),
     check_now: bool = True,
 ):
-    """«Yes» после «Вы уверены что хотите отправить отчет преподавателю?» (ТЗ 2.5)."""
+    """Подтверждение отправки отчета (Yes)."""
     report = get_report_or_403(report_id, user, db)
     if user.role != "student":
         raise HTTPException(status.HTTP_403_FORBIDDEN, NO_ACCESS)
@@ -202,7 +202,7 @@ def submit_report(
     report.status = "submitted"
     report.submitted_at = dt.datetime.now(dt.UTC)
     db.commit()
-    # Проверка — всегда в фоне; при ошибке кода проверки отчет всё равно отправлен (ТЗ 2.5).
+    # Проверка — всегда в фоне; при ошибке кода проверки отчет всё равно отправлен.
     background.add_task(_background_check, report_id)
     return SubmitOut(ok=True, message=SUBMIT_SUCCESS, report_status="submitted")
 
@@ -217,7 +217,7 @@ def _background_check(report_id: int):
             try:
                 run_full_check(session, report)
             except Exception:
-                # даже при ошибке проверки отчет остаётся отправленным преподавателю
+                # даже при ошибке проверки отчет остаётся отправленным
                 try:
                     session.commit()
                 except Exception:
@@ -228,7 +228,7 @@ def _background_check(report_id: int):
 
 @router.get("/teacher/reports", response_model=list[dict])
 def teacher_grouped_reports(user: User = CurrentUser, db: Session = Depends(get_db)):
-    """Кабинет преподавателя: Группа → Л/р → ФИО + дата/время (ТЗ 2.6)."""
+    """Список отчетов: Группа → Л/р → ФИО + дата/время."""
     if user.role != "teacher":
         raise HTTPException(status.HTTP_403_FORBIDDEN, NO_ACCESS)
     rows = (

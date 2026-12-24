@@ -1,4 +1,4 @@
-"""LLM provider abstraction (ТЗ 4.3): OpenAIProvider (default), LocalProvider (ollama), MockProvider."""
+"""LLM provider abstraction: OpenAIProvider (default), LocalProvider (ollama), MockProvider."""
 import json
 import logging
 import re
@@ -21,7 +21,7 @@ SYSTEM_PROMPT = """Ты — эксперт-физик, проверяющий л
 
 
 def build_check_prompt(payload: dict) -> str:
-    """User message: reference + checklist + student text (ТЗ 3.1)."""
+    """User message: reference + checklist + student text."""
     checklist_json = json.dumps(payload.get("checklist", []), ensure_ascii=False, indent=2)
     conditional = json.dumps([c for c in payload.get("conditional_results", [])], ensure_ascii=False, indent=2)
     others = json.dumps([o for o in payload.get("other_conclusions", [])], ensure_ascii=False, indent=2)

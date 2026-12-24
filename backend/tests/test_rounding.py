@@ -1,4 +1,4 @@
-"""Unit tests: проверка округления погрешности до первой значащей цифры (ТЗ 3 п.2)."""
+"""Unit tests: проверка округления погрешности до первой значащей цифры."""
 from app.services.rounding_check import check_rounding, first_significant_digit, rounds_to_first_significant
 
 

@@ -1,8 +1,10 @@
 """initial schema
 
+
 Revision ID: 0001
 Revises:
 Create Date: 2026-10-20
+
 
 Creates the whole initial schema from SQLAlchemy metadata (13 tables + indexes).
 """

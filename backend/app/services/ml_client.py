@@ -1,4 +1,4 @@
-"""ML-service HTTP client with timeouts and graceful degradation (ТЗ 4.3)."""
+"""ML-service HTTP client with timeouts and graceful degradation."""
 import base64
 from pathlib import Path
 

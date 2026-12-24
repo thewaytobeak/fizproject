@@ -50,30 +50,30 @@ fields:
   - { key: scale_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.scale", auto_from: "instrument.scale" }
   - { key: scale_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.scale" }
   - { key: scale_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.scale" }
-  - { key: scale_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.scale" }
+  - { key: scale_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.scale", step: 0.001 }
   - { key: scale_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.scale" }
-  - { key: scale_theta, type: number, label: "θ осн", table_group: "instruments", auto_from: "instrument.scale" }
+  - { key: scale_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.scale", step: 0.001 }
   - { key: scale_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.scale" }
   - { key: vacuum_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.vacuum", auto_from: "instrument.vacuum" }
   - { key: vacuum_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.vacuum" }
   - { key: vacuum_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.vacuum" }
-  - { key: vacuum_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.vacuum" }
+  - { key: vacuum_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.vacuum", step: 0.2 }
   - { key: vacuum_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.vacuum" }
-  - { key: vacuum_theta, type: number, label: "θ осн", table_group: "instruments", auto_from: "instrument.vacuum" }
+  - { key: vacuum_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.vacuum", step: 0.4 }
   - { key: vacuum_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.vacuum" }
   - { key: barometer_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.barometer", auto_from: "instrument.barometer" }
   - { key: barometer_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.barometer" }
   - { key: barometer_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.barometer" }
-  - { key: barometer_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.barometer" }
+  - { key: barometer_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.barometer", step: 0.1 }
   - { key: barometer_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.barometer" }
-  - { key: barometer_theta, type: number, label: "θ осн", table_group: "instruments", auto_from: "instrument.barometer" }
+  - { key: barometer_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.barometer", step: 0.05 }
   - { key: barometer_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.barometer" }
   - { key: thermometer_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.thermometer", auto_from: "instrument.thermometer" }
   - { key: thermometer_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.thermometer" }
   - { key: thermometer_limit_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.thermometer" }
-  - { key: thermometer_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.thermometer" }
+  - { key: thermometer_division, type: number, label: "Цена деления", table_group: "instruments", auto_from: "instrument.thermometer", step: 0.1 }
   - { key: thermometer_division_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.thermometer" }
-  - { key: thermometer_theta, type: number, label: "θ осн", table_group: "instruments", auto_from: "instrument.thermometer" }
+  - { key: thermometer_theta, type: number, label: "θ отс", table_group: "instruments", auto_from: "instrument.thermometer", step: 0.05 }
   - { key: thermometer_theta_unit, type: unit, label: "ед.", table_group: "instruments", auto_from: "instrument.thermometer" }
   - { key: flask_name, type: select, label: "Прибор", table_group: "instruments", options: "instrument.flask", auto_from: "instrument.flask" }
   - { key: flask_limit, type: number, label: "Предел", table_group: "instruments", auto_from: "instrument.flask" }
@@ -87,62 +87,68 @@ fields:
   - { key: label_a, type: text, label: "Подпишите «A» (резиновая трубка)", required: true, measurement: true, sketch_label: true, expected: "A" }
   - { key: label_b, type: text, label: "Подпишите «B» (вакуумметр)", required: true, measurement: true, sketch_label: true, expected: "B" }
 
-  - { key: sec_meas, type: section, label: "Результаты измерений" }
-  - { key: mass_1, type: number, label: "m₁, г", measurement: true, required: true, min: 100, max: 120 }
-  - { key: mass_2, type: number, label: "m₂, г", measurement: true, required: true, min: 100, max: 120 }
-  - { key: theta_m_reading, type: number, label: "θ отс (весы), г", measurement: true, required: true }
-  - { key: pressure_1, type: number, label: "P₁", measurement: true, required: true }
+  - { key: sec_meas, type: section, label: "4. Результаты измерений" }
+  - { key: mass_1, type: number, label: "m₁, г", measurement: true, required: true, min: 100, max: 120, step: 0.001 }
+  - { key: mass_2, type: number, label: "m₂, г", measurement: true, required: true, min: 100, max: 120, step: 0.001 }
+  - { key: pressure_1, type: number, label: "P₁", measurement: true, required: true, step: 0.1 }
   - { key: pressure_1_unit, type: select, label: "ед. P₁", required: true, static_options: ["гПа", "мм рт. ст."] }
-  - { key: pressure_diff, type: number, label: "P₁ − P₂, усл. ед.", measurement: true, required: true, min: 80, max: 100 }
-  - { key: theta_p_reading, type: number, label: "θ отс (вакуумметр), усл. ед.", measurement: true, required: true }
-  - { key: temperature, type: number, label: "T, K", measurement: true, required: true, min: 285, max: 305 }
-  - { key: theta_t_reading, type: number, label: "θ отс (термометр), °C", measurement: true, required: true }
-  - { key: theta_p1_reading, type: number, label: "θ отс (барометр), гПа", measurement: true, required: true }
-  - { key: pressure_1_factor, type: number, label: "1 усл. ед. давления равна … Па", required: true }
+  - { key: pressure_diff, type: number, label: "P₁ − P₂, усл. ед.", measurement: true, required: true, min: 80, max: 100, step: 0.2 }
+  - { key: temperature, type: number, label: "T, K", measurement: true, required: true, min: 285, max: 305, step: 0.1 }
+  - { key: pressure_1_factor, type: number, label: "1 усл. ед. давления равна … Па", required: true, step: 0.1 }
 
-  - { key: sec_calc, type: section, label: "Расчеты" }
+  - { key: sec_calc, type: section, label: "5–7. Расчет M, ρ и погрешностей (вводит студент)" }
   - key: molar_mass
     type: calc
+    required: true
     label: "M, кг/моль"
-    latex: "M = \\dfrac{(m_1 - m_2)\\cdot 8{,}31\\cdot T \\cdot 10^{-3}}{(P_1-P_2)\\cdot P_{1усл}\\cdot V\\cdot 10^{-6}}"
+    latex: "M = \\dfrac{(m_1 - m_2)\\cdot R\\cdot T}{(P_1-P_2)\\cdot V}"
   - key: density
     type: calc
+    required: true
     label: "ρ, кг/м³"
-    latex: "\\rho = \\dfrac{P_1\\cdot M \\cdot 100}{8{,}31\\cdot T}"
+    latex: "\\rho = \\dfrac{P_1\\cdot M}{R\\cdot T}"
   - key: delta_mass
     type: calc
+    required: true
     label: "Δm₁ = Δm₂, г"
-    latex: "\\Delta m = 1{,}1\\sqrt{\\left(\\theta/2\\right)^2 + \\theta_{отс}^2}"
+    latex: "\\Delta m = 1{,}1\\sqrt{\\left(\\dfrac{\\theta_{осн}}{2}\\right)^2 + \\theta_{отс}^2}"
   - key: delta_pressure_diff
     type: calc
+    required: true
     label: "Δ(P₁−P₂), усл. ед."
-    latex: "\\Delta(P_1-P_2) = 1{,}1\\sqrt{\\left(\\theta/2\\right)^2 + \\theta_{отс}^2}"
+    latex: "\\Delta(P_1-P_2) = 1{,}1\\sqrt{\\left(\\dfrac{\\theta_{осн}}{2}\\right)^2 + \\theta_{отс}^2}"
   - key: delta_temperature
     type: calc
+    required: true
     label: "ΔT, K"
-    latex: "\\Delta T = 1{,}1\\sqrt{\\left(\\theta/2\\right)^2 + \\theta_{отс}^2}"
+    latex: "\\Delta T = 1{,}1\\sqrt{\\left(\\dfrac{\\theta_{осн}}{2}\\right)^2 + \\theta_{отс}^2}"
   - key: delta_pressure_1
     type: calc
-    label: "ΔP₁, гПа"
-    latex: "\\Delta P_1 = 1{,}1\\sqrt{\\left(\\theta/2\\right)^2 + \\theta_{отс}^2}"
+    required: true
+    label: "ΔP₁"
+    latex: "\\Delta P_1 = 1{,}1\\sqrt{\\left(\\dfrac{\\theta_{осн}}{2}\\right)^2 + \\theta_{отс}^2}"
   - key: gamma_m
     type: calc
+    required: true
     label: "γ_M"
     latex: "\\gamma_M = \\sqrt{2\\left(\\dfrac{\\Delta m_1}{m_1-m_2}\\right)^2 + \\left(\\dfrac{\\Delta(P_1-P_2)}{P_1-P_2}\\right)^2 + \\left(\\dfrac{\\Delta V}{V}\\right)^2 + \\left(\\dfrac{\\Delta T}{T}\\right)^2}"
   - key: delta_molar_mass
     type: calc
+    required: true
     label: "ΔM, кг/моль"
     latex: "\\Delta M = \\gamma_M\\cdot M"
   - key: gamma_rho
     type: calc
+    required: true
     label: "γ_ρ"
     latex: "\\gamma_\\rho = \\sqrt{\\left(\\dfrac{\\Delta P_1}{P_1}\\right)^2 + \\left(\\dfrac{\\Delta M}{M}\\right)^2 + \\left(\\dfrac{\\Delta T}{T}\\right)^2}"
   - key: delta_rho
     type: calc
+    required: true
     label: "Δρ, кг/м³"
     latex: "\\Delta\\rho = \\gamma_\\rho\\cdot\\rho"
-  - { key: molar_mass_result, type: derived_text, label: "Результат: M = (M ± ΔM) кг/моль", readonly_expr: "molar_mass ± delta_molar_mass" }
-  - { key: rho_result, type: derived_text, label: "Результат: ρ = (ρ ± Δρ) кг/м³", readonly_expr: "density ± delta_rho" }
+  - { key: molar_mass_result, type: derived_text, label: "Результат: M = (M ± ΔM) кг/моль", required: true, readonly_expr: "molar_mass ± delta_molar_mass" }
+  - { key: rho_result, type: derived_text, label: "Результат: ρ = (ρ ± Δρ) кг/м³", required: true, readonly_expr: "density ± delta_rho" }
 
   - { key: sec_conclusion, type: section, label: "Выводы" }
   - { key: conclusion, type: text, label: "Выводы", required: true, multiline: true }
@@ -150,22 +156,22 @@ fields:
 # V берётся из варианта «Стеклянная колба» (значение поля flask_limit); θ_v = 3 см³.
 calc_fields:
   - key: delta_mass
-    expr: "1.1*sqrt((scale_theta/2)**2 + theta_m_reading**2)"
-    deps: [scale_theta, theta_m_reading]
+    expr: "1.1*sqrt((scale_division/2)**2 + scale_theta**2)"
+    deps: [scale_division, scale_theta]
   - key: delta_pressure_diff
-    expr: "1.1*sqrt((vacuum_theta/2)**2 + theta_p_reading**2)"
-    deps: [vacuum_theta, theta_p_reading]
+    expr: "1.1*sqrt((vacuum_division/2)**2 + vacuum_theta**2)"
+    deps: [vacuum_division, vacuum_theta]
   - key: delta_temperature
-    expr: "1.1*sqrt((thermometer_theta/2)**2 + theta_t_reading**2)"
-    deps: [thermometer_theta, theta_t_reading]
+    expr: "1.1*sqrt((thermometer_division/2)**2 + thermometer_theta**2)"
+    deps: [thermometer_division, thermometer_theta]
   - key: delta_pressure_1
-    expr: "1.1*sqrt((barometer_theta/2)**2 + theta_p1_reading**2)"
-    deps: [barometer_theta, theta_p1_reading]
+    expr: "1.1*sqrt((barometer_division/2)**2 + barometer_theta**2)"
+    deps: [barometer_division, barometer_theta]
   - key: molar_mass
-    expr: "(mass_1 - mass_2)*8.31*temperature/((pressure_diff*pressure_1_factor)*(flask_volume*1e-6))"
+    expr: "(mass_1 - mass_2)*8.31*temperature*1e-3/((pressure_diff*pressure_1_factor)*(flask_volume*1e-6))"
     deps: [mass_1, mass_2, temperature, pressure_diff, pressure_1_factor, flask_volume]
   - key: density
-    expr: "pressure_1_pa*molar_mass/(8.31*temperature*1000)"
+    expr: "pressure_1_pa*molar_mass/(8.31*temperature)"
     deps: [pressure_1_pa, molar_mass, temperature]
   - key: gamma_m
     expr: "sqrt(2*(delta_mass/(mass_1-mass_2))**2 + (delta_pressure_diff/pressure_diff)**2 + (3/flask_volume)**2 + (delta_temperature/temperature)**2)"

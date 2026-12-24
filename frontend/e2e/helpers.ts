@@ -44,27 +44,47 @@ export async function loginAs(page: Page, login: string, password = "student123"
   }
 }
 
-/** Заполняет отчет ЛР-1 (образец №27) и отправляет преподавателю. */
+/** Заполняет отчет ЛР-1 (образец №27, 3 прибора) вручную, включая все расчётные поля,
+ * и отправляет отчет. */
 export async function fillAndSubmitReport(page: Page, conclusion = SAMPLE_CONCLUSION): Promise<void> {
   await page.getByText(/Лабораторная работа №1/).click();
-  await expect(page.getByText("Образец и приборы")).toBeVisible();
+  await expect(page.getByText("2. Средства измерений и их характеристики")).toBeVisible();
   const fill = (label: string, value: string) => page.getByLabel(label, { exact: true }).fill(value);
+  const fillKey = (key: string, value: string) => page.locator(`[data-field-key="${key}"] input`).fill(value);
 
-  await fill("Образец №", "27");
+  // 3 прибора: весы ВК-300, микрометр, штангенциркуль (параметры автозаполняются)
   await page.getByLabel("Прибор", { exact: true }).first().selectOption({ index: 1 });
   await page.getByLabel("Прибор", { exact: true }).nth(1).selectOption({ index: 1 });
-  await fill("m, г", "47.3");
-  await fill("θ отс, г", "0.01");
-  const dValues = ["15.90", "15.95", "16.00", "15.92", "15.98"];
-  const hValues = ["30.0", "30.2", "30.4", "30.1", "30.3"];
+  await page.getByLabel("Прибор", { exact: true }).nth(2).selectOption({ index: 1 });
+  await fill("Образец №", "27");
+  await fill("m, г", "47.27");
+
+  const dValues = ["15.94", "15.93", "15.92", "15.93", "15.91"];
+  const hValues = ["30.0", "30.05", "30.1", "30.1", "30.05"];
   for (let index = 0; index < 5; index += 1) {
     await fill(`d${"₁₂₃₄₅"[index]}, мм`, dValues[index]);
   }
-  await page.getByLabel("θ отс, мм").first().fill("0.004");
   for (let index = 0; index < 5; index += 1) {
     await fill(`h${"₁₂₃₄₅"[index]}, мм`, hValues[index]);
   }
-  await page.getByLabel("θ отс, мм").nth(1).fill("0.02");
+  // Все расчёты студент вводит сам (авторасчётов на форме нет)
+  await fillKey("delta_m", "0.00778");
+  await fillKey("d_mean", "15.926");
+  await fillKey("dia_sum", "0.00052");
+  await fillKey("s_d", "0.0051");
+  await fillKey("eps_d", "0.01412");
+  await fillKey("delta_d", "0.01468");
+  await fillKey("result_d", "15.926 ± 0.01468");
+  await fillKey("h_mean", "30.06");
+  await fillKey("height_sum", "0.007");
+  await fillKey("s_h", "0.01871");
+  await fillKey("eps_h", "0.05182");
+  await fillKey("delta_h", "0.0720");
+  await fillKey("result_h", "30.06 ± 0.0720");
+  await fillKey("density", "7889.0");
+  await fillKey("gamma", "0.00315");
+  await fillKey("delta_rho", "20");
+  await fillKey("rho_result", "7889 ± 20 кг/м³");
   await fill("Выводы", conclusion);
   await expect(page.getByText("Черновик сохранен")).toBeVisible({ timeout: 15_000 });
 

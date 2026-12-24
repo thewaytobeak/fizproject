@@ -1,0 +1,3 @@
+# Only the root README.md is published; all other Markdown files stay local.
+*.md
+!/README.md

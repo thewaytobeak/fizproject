@@ -1,4 +1,4 @@
-"""ml-service FastAPI application (ТЗ 4.3)."""
+"""ml-service FastAPI application."""
 import base64
 import json
 import logging
@@ -35,7 +35,8 @@ def health() -> dict:
 
 @app.post("/llm/check-conclusions", response_model=CheckConclusionsOut)
 def check_conclusions(payload: CheckConclusionsIn) -> CheckConclusionsOut:
-    """Пункты чек-листа + условные пункты + межстуденческая схожесть (ТЗ 3.1, 3.2).
+    """Пункты чек-листа + условные пункты + межстуденческая схожесть.
+
 
     Graceful degradation: таймаут/невалидный JSON/status error → 200 + ui_message
     «Проверьте текст выводов вручную!» — пайплайн проверки не ломается.
@@ -55,7 +56,7 @@ def check_conclusions(payload: CheckConclusionsIn) -> CheckConclusionsOut:
             covered = covered_by_id.get(item.id)
             explanation = next((r.get("explanation", "") for r in data.get("checklist_results", []) if r.get("id") == item.id), "")
             confidence = next((float(r.get("confidence", 0.5)) for r in data.get("checklist_results", []) if r.get("id") == item.id), 0.5)
-            # условный пункт: активируется только при превышении threshold_percent (ТЗ 3.1)
+            # условный пункт: активируется только при превышении threshold_percent
             cond = conditional_map.get(item.id)
             if cond is not None:
                 deviation = float(cond.get("deviation_percent", 0))
@@ -121,7 +122,7 @@ def _degraded(reference_sim: float) -> CheckConclusionsOut:
 
 @app.post("/llm/check-decryptions", response_model=CheckDecryptionsOut)
 def check_decryptions(payload: CheckDecryptionsIn) -> CheckDecryptionsOut:
-    """Расшифровки величин — same provider pipeline, simpler output (stub per ТЗ 4.3)."""
+    """Расшифровки величин — same provider pipeline, simpler output (stub)."""
     try:
         provider = get_provider()
         prompt = build_check_prompt({**payload.model_dump(), "checklist": []})
@@ -134,7 +135,7 @@ def check_decryptions(payload: CheckDecryptionsIn) -> CheckDecryptionsOut:
 
 @app.post("/ann/check-graph", response_model=CheckGraphOut)
 def check_graph(payload: CheckGraphIn) -> CheckGraphOut:
-    """ANN (CV) проверка графика: подписи осей, значения, масштаб (ТЗ 3 п.4)."""
+    """ANN (CV) проверка графика: подписи осей, значения, масштаб."""
     try:
         image_bytes = base64.b64decode(payload.image, validate=False)
         if not image_bytes:

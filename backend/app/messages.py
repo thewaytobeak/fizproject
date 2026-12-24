@@ -1,4 +1,5 @@
-"""Exact user-facing strings from the specification (ТЗ). Single source of truth.
+"""Exact user-facing strings from the specification. Single source of truth.
+
 
 UI messages are Russian precisely as in the ТЗ; code identifiers stay English.
 """

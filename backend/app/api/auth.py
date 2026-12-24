@@ -1,5 +1,6 @@
 """Auth endpoints: register, login (with pending/blocked handling), refresh.
 
+
 AuthProvider abstraction (LocalAuthProvider default, UrfuAuthProvider stub) per ТЗ 2.1.
 """
 import datetime as dt
@@ -48,6 +49,7 @@ class LocalAuthProvider:
 
 class UrfuAuthProvider(LocalAuthProvider):
     """URFU personal cabinet stub. Real LDAP/OAuth integration is out of MVP scope;
+
 
     falls back to the local provider so the interface stays exercisable.
     """

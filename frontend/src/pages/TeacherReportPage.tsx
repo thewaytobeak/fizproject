@@ -22,7 +22,7 @@ export default function TeacherReportPage() {
   const navigate = useNavigate();
   const id = Number(reportId ?? 0);
   const report = useReport(id, Boolean(id));
-  // Форма рендерится по 1:1 YAML-схеме лабораторной (ТЗ 4.2)
+  // Форма рендерится по 1:1 YAML-схеме лабораторной
   const lab = useLabDetail(report.data?.lab_id, Boolean(report.data));
 
   const [menu, setMenu] = useState<{ x: number; y: number; fieldKey: string } | null>(null);

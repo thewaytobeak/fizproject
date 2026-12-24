@@ -1,5 +1,6 @@
 """Graph (CV) checker: axis labels OCR + grid/scale analysis (+ optional ONNX weights per lab).
 
+
 Graceful degradation: missing cv2/numpy/weights → ok with `note`, never crashes the pipeline.
 """
 import math
