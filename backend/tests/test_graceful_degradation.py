@@ -87,18 +87,20 @@ def test_llm_uncovered_required_item(client, seeded_users, monkeypatch):
             "reference_similarity": 0.4,
             "checklist_results": [
                 {"id": "measured_mass_diameter_height", "covered": True, "confidence": 0.9, "explanation": "ок"},
-                {"id": "density_computed", "covered": True, "confidence": 0.9, "explanation": "ок"},
+                {"id": "density_computed", "covered": False, "confidence": 0.4, "explanation": ""},
                 {"id": "material_identified", "covered": False, "confidence": 0.88, "explanation": "Материал не назван"},
                 {"id": "dominant_error_source", "covered": True, "confidence": 0.8, "explanation": "ок"},
             ],
             "all_required_covered": False,
             "max_match": None,
-            "ui_message": "Не выполнен обязательный пункт: по значению плотности не идентифицирован материал",
+            "ui_message": "Не выполнены обязательные пункты: …",
         },
     )
     with SessionLocal() as db:
         errors = db.scalars(select(ReportFieldError).where(ReportFieldError.report_id == report_id)).all()
-        assert any("Материал" in (e.message or "") for e in errors if e.field_key == "conclusion")
+        messages_out = [e.message or "" for e in errors if e.field_key == "conclusion"]
+        assert any("По значению плотности верно идентифицирован материал" in m for m in messages_out), messages_out
+        assert any("на основе измерений определена плотность" in m for m in messages_out), messages_out
 
 
 def test_cross_student_similarity_message(client, seeded_users, monkeypatch):

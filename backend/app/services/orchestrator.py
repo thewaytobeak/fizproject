@@ -161,17 +161,24 @@ def _run_llm(db: Session, report: LabReport, ml_runs: list) -> None:
             _store_auto_errors(db, report.id, [FieldErrorInfo("conclusion", "red", messages.CONCLUSION_MANUAL)])
             return
         required_ids = {item["id"] for item in cfg["checklist"] if item.get("required", True)}
+        descriptions = {item["id"]: item.get("description") or item["id"] for item in cfg["checklist"]}
+        missing = []
         for item in data.get("checklist_results", []):
             if not item.get("covered") and item.get("id") in required_ids:
-                db.add(
-                    ReportFieldError(
-                        report_id=report.id,
-                        field_key="conclusion",
-                        severity="red",
-                        source="auto",
-                        message=f"Не выполнен обязательный пункт: {item.get('explanation') or 'пункт чек-листа'}",
-                    )
+                desc = descriptions.get(item["id"], item["id"])
+                explanation = item.get("explanation")
+                missing.append(f"{desc} ({explanation})" if explanation and explanation not in desc else desc)
+        if missing:
+            prefix = "Не выполнен обязательный пункт: " if len(missing) == 1 else "Не выполнены обязательные пункты: "
+            db.add(
+                ReportFieldError(
+                    report_id=report.id,
+                    field_key="conclusion",
+                    severity="red",
+                    source="auto",
+                    message=prefix + "; ".join(missing),
                 )
+            )
         match = data.get("max_match")
         if match and float(match.get("similarity_percent", 0)) >= float(cfg.get("similarity_threshold_percent", 80)):
             db.add(
