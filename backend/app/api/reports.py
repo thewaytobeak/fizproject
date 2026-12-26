@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import messages
 from app.db import get_db
 from app.deps import CurrentUser, get_report_or_403
 from app.messages import (
@@ -47,12 +48,22 @@ def _field_out(field: ReportField) -> dict:
     }
 
 
-def _report_out(db: Session, report: LabReport) -> ReportOut:
+def _report_out(db: Session, report: LabReport, for_teacher: bool = False) -> ReportOut:
     lab = report.lab
     student = report.student
     errors = db.scalars(select(ReportFieldError).where(ReportFieldError.report_id == report.id)).all()
     comments = db.scalars(select(TeacherComment).where(TeacherComment.report_id == report.id)).all()
     atts = db.scalars(select(ReportAttachment).where(ReportAttachment.report_id == report.id)).all()
+    error_outs = [
+        FieldErrorOut(
+            field_key=error.field_key,
+            severity=error.severity,
+            source=error.source,
+            message=error.message if for_teacher else messages.for_student(error.message),
+            resolved_by_teacher=error.resolved_by_teacher,
+        )
+        for error in errors
+    ]
     comment_outs = []
     for c in comments:
         teacher = db.get(User, c.teacher_id)
@@ -71,7 +82,7 @@ def _report_out(db: Session, report: LabReport) -> ReportOut:
         graded_at=report.graded_at,
         grade=report.grade,
         fields=[_field_out(f) for f in report.fields],
-        errors=[FieldErrorOut.model_validate(e) for e in errors],
+        errors=error_outs,
         comments=comment_outs,  # type: ignore[arg-type]
         attachments=[{"id": a.id, "field_key": a.field_key, "filename": a.filename, "mime": a.mime, "size": a.size} for a in atts],
     )
@@ -103,7 +114,7 @@ def open_report(lab_id: int, user: User = CurrentUser, db: Session = Depends(get
 @router.get("/reports/{report_id}", response_model=ReportOut)
 def get_report(report_id: int, user: User = CurrentUser, db: Session = Depends(get_db)):
     report = get_report_or_403(report_id, user, db)
-    return _report_out(db, report)
+    return _report_out(db, report, for_teacher=user.role != "student")
 
 
 @router.put("/reports/{report_id}/autosave", response_model=AutosaveOut)

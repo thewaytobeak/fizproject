@@ -44,7 +44,7 @@ def set_grade(report_id: int, payload: GradeIn, user: User = RoleStaff, db: Sess
     db.commit()
     from app.api.reports import _report_out
 
-    return _report_out(db, report)
+    return _report_out(db, report, for_teacher=True)
 
 
 @router.post("/reports/{report_id}/return", response_model=ReportOut)
@@ -57,7 +57,7 @@ def return_to_revision(report_id: int, user: User = RoleStaff, db: Session = Dep
     db.commit()
     from app.api.reports import _report_out
 
-    return _report_out(db, report)
+    return _report_out(db, report, for_teacher=True)
 
 
 @router.post("/reports/{report_id}/overrides")

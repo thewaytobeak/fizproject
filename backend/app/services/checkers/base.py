@@ -415,9 +415,13 @@ class BaseChecker(ABC):
                 except (ValueError, OverflowError):
                     pass
             if all(abs(student_val - t) / max(abs(t), 1e-15) * 100.0 > tol_pct for t in targets):
+                expected_text = f"{value:.6g}"
                 result.add(
                     FieldErrorInfo(
-                        f["key"], RED, f"Значение не соответствует расчету по введенным данным (допустимое отклонение {tol_pct:g}%)"
+                        f["key"],
+                        RED,
+                        f"Значение не соответствует расчету по введенным данным "
+                        f"(допустимое отклонение {tol_pct:g}%). Ожидаемое значение: {expected_text}",
                     )
                 )
                 bad_keys.add(f["key"])

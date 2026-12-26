@@ -69,8 +69,8 @@ def test_lab1_wrong_density_is_red():
     values = {**GOOD_LAB1, "density": 5500.0}  # wrong value with same inputs → red own-calculation error
     checker = get_checker(1)
     result = checker.check(make_ctx(values))
-    deltas = [(e.field_key, e.severity) for e in result.errors if e.field_key == "density"]
-    assert ("density", "red") in deltas
+    deltas = [(e.field_key, e.severity, e.message) for e in result.errors if e.field_key == "density"]
+    assert any(k == "density" and s == "red" and "Ожидаемое значение:" in (m or "") for k, s, m in deltas)
     # downstream fields relying on density must turn yellow (dependency graph)
     yellow = {e.field_key for e in result.errors if e.severity == "yellow"}
     assert "delta_rho" in yellow

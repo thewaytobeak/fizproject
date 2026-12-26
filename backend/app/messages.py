@@ -28,3 +28,12 @@ NO_ACCESS = "Доступ запрещен"
 NOT_FOUND = "Объект не найден"
 FILL_ALL_BEFORE_SUBMIT = "Сначала заполните все поля отчета, затем отправляйте его на проверку"
 MEASUREMENTS_NOT_PASSED = "Сначала выполните проверку измерений"
+
+EXPECTED_VALUE_MARKER = "Ожидаемое значение:"
+
+
+def for_student(message: str | None) -> str | None:
+    """Скрывает от студента служебные пояснения, предназначенные преподавателю."""
+    if message and EXPECTED_VALUE_MARKER in message:
+        return message.split(EXPECTED_VALUE_MARKER, 1)[0].rstrip(" .") + "."
+    return message
