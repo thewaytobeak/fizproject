@@ -388,7 +388,9 @@ class BaseChecker(ABC):
             result.add(FieldErrorInfo("__system__", RED, "Ошибка конфигурации формул (цикл зависимостей)"))
             return
         tol_pct = float(
-            self.config.get("calc_deviation_threshold_percent", get_settings().calc_deviation_threshold_percent)
+            self.config.get("calc_deviation_threshold_percent")
+            or self.config.get("lab", {}).get("calc_deviation_threshold_percent")
+            or get_settings().calc_deviation_threshold_percent
         )
         rounding_keys = {r["key"] for r in self.config.get("rounding_fields", [])}
         env = self.build_env(ctx)

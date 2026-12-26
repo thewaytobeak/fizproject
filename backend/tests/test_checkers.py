@@ -80,9 +80,9 @@ def test_lab1_wrong_input_makes_downstream_yellow():
     values = {**GOOD_LAB1, "d_mean": 15.00}  # inconsistent d_mean → downstream yellow, density red...
     checker = get_checker(1)
     result = checker.check(make_ctx(values))
-    severity = {e.field_key: e.severity for e in result.errors}
-    assert severity.get("d_mean") == "red"
-    assert severity.get("delta_d") == "yellow"  # depends on bad d_mean but computed consistently
+    severity = [(e.field_key, e.severity) for e in result.errors]
+    assert ("d_mean", "red") in severity  # несоответствие приложению
+    assert ("delta_d", "yellow") in severity  # зависит от некорректного d_mean
 
 
 def test_lab1_not_rounded_delta_rho():
