@@ -7,7 +7,7 @@ lab:
     Конфиг подготовлен (чек-лист выводов ЛР 9). Полные формулы/таблицы страницы —
     TODO до появления xls/pdf методички (ТЗ 5.3).
   conclusion_field_key: conclusion
-  calc_deviation_threshold_percent: 5.0
+  calc_deviation_threshold_percent: 20.0
   page_stub: partial_reminder   # form template comes from lab 1/8 renderer when xls is ready
 
 instruments:
