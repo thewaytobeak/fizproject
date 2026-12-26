@@ -188,3 +188,28 @@ def test_rbac_isolation(client, seeded_users):
     admin_token = login(client, "admin", "admin123")
     admin_view = client.get(f"/reports/{report['id']}", headers=auth(admin_token))
     assert admin_view.status_code == 200
+
+
+def test_expected_value_visible_only_to_teacher(client, seeded_users):
+    """Служебное «Ожидаемое значение» скрыто от студента, но доступно преподавателю."""
+    student_token = login(client, "student1", "student123")
+    teacher_token = login(client, "ivan.petrov", "teacher123")
+    labs = client.get("/labs", headers=auth(student_token)).json()
+    lab1 = next(l for l in labs if l["number"] == 1)
+    report = client.post(f"/reports/{lab1['id']}/open", headers=auth(student_token)).json()
+    wrong = {**GOOD_VALUES, "density": 5500}
+    client.put(
+        f"/reports/{report['id']}/autosave",
+        json={"fields": [{"field_key": k, "value": v} for k, v in wrong.items()]},
+        headers=auth(student_token),
+    )
+    client.post(f"/reports/{report['id']}/submit", headers=auth(student_token))
+
+    student_errors = client.get(f"/reports/{report['id']}", headers=auth(student_token)).json()["errors"]
+    mismatch = [e for e in student_errors if e["field_key"] == "density"]
+    assert mismatch and "допустимое отклонение" in mismatch[0]["message"]
+    assert "Ожидаемое значение" not in mismatch[0]["message"]
+
+    teacher_errors = client.get(f"/reports/{report['id']}", headers=auth(teacher_token)).json()["errors"]
+    teacher_mismatch = [e for e in teacher_errors if e["field_key"] == "density"]
+    assert teacher_mismatch and "Ожидаемое значение:" in teacher_mismatch[0]["message"]

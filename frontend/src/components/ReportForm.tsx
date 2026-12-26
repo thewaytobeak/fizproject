@@ -1,15 +1,16 @@
 /**
- * 1:1 renderer of the lab YAML schema shared by student and teacher pages.
+ * 1:1 paper-sheet renderer of the lab YAML schema (ТЗ 4.2) shared by student and teacher pages.
  * All calculated fields (averages, RMS deviations, target values, uncertainties)
  * are entered by the student — the form never computes answers for them.
- * Uses KaTeX for `latex` formulas, auto-fill for instrument parameters
- * red/yellow/orange borders from report field errors, teacher comments.
+ * Layout follows the printed report forms: section bands, instrument table,
+ * measurement series rows, KaTeX formulas next to input cells.
  */
 import "katex/dist/katex.min.css";
 import katex from "katex";
 import { Alert, Box, Chip, Stack, TextField, Typography } from "@mui/material";
 import { useMemo } from "react";
 
+import "../styles/paper.css";
 import type {
   CommentOut,
   FieldErrorOut,
@@ -21,12 +22,7 @@ import { MSG } from "../messages";
 export type FormValues = Record<string, string | number | null>;
 
 type Schema = LabDetail["schema"];
-
-const SEVERITY_COLOR: Record<string, string> = {
-  red: "#d32f2f",
-  yellow: "#b58a00",
-  orange: "#ef6c00",
-};
+type FieldDef = LabDetail["schema"]["fields"][number];
 
 /** Автозаполнение параметров прибора из выбранного варианта (ТЗ 2.4, «порядок не важен»). */
 export function instrumentAutoFill(
@@ -57,7 +53,7 @@ export function instrumentAutoFill(
   return updates;
 }
 
-export function optionsForField(field: LabDetail["schema"]["fields"][number], schema: Schema): string[] {
+export function optionsForField(field: FieldDef, schema: Schema): string[] {
   if (field.options?.startsWith("instrument.")) {
     const role = field.options.replace("instrument.", "");
     return (schema.instruments?.[role]?.variants ?? []).map((v) => v.name);
@@ -66,7 +62,7 @@ export function optionsForField(field: LabDetail["schema"]["fields"][number], sc
 }
 
 /** Шаг кнопок-стрелок = минимальной цене деления прибора (из YAML `step`). */
-function stepForField(field: LabDetail["schema"]["fields"][number], schema: Schema): number | undefined {
+function stepForField(field: FieldDef, schema: Schema): number | undefined {
   if (field.step !== undefined) return field.step;
   const role = field.auto_from?.replace("instrument.", "");
   if (!role) return undefined;
@@ -74,8 +70,6 @@ function stepForField(field: LabDetail["schema"]["fields"][number], schema: Sche
   const parsed = division !== undefined ? Number(division.replace(",", ".")) : NaN;
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
-
-// -------------------------------------------------------------------- renderer
 
 function renderLatex(latex: string): string {
   try {
@@ -95,6 +89,48 @@ interface ReportFormProps {
   comments: CommentOut[];
   readOnly: boolean;
   onFieldContextMenu?: (fieldKey: string, event: React.MouseEvent) => void;
+}
+
+type Block =
+  | { kind: "section"; field: FieldDef }
+  | { kind: "notice"; field: FieldDef }
+  | { kind: "instruments"; fields: FieldDef[] }
+  | { kind: "series"; fields: FieldDef[] }
+  | { kind: "row"; field: FieldDef };
+
+/** Группирует последовательные поля в блоки «бумажного» бланка. */
+function buildBlocks(fields: FieldDef[]): Block[] {
+  const blocks: Block[] = [];
+  let index = 0;
+  while (index < fields.length) {
+    const field = fields[index];
+    if (field.type === "section" || field.type === "notice") {
+      blocks.push({ kind: field.type, field });
+      index += 1;
+      continue;
+    }
+    if (field.table_group === "instruments") {
+      const group: FieldDef[] = [];
+      while (index < fields.length && fields[index].table_group === "instruments") {
+        group.push(fields[index]);
+        index += 1;
+      }
+      blocks.push({ kind: "instruments", fields: group });
+      continue;
+    }
+    if (field.col === 1) {
+      const series: FieldDef[] = [];
+      while (index < fields.length && fields[index].col === 1) {
+        series.push(fields[index]);
+        index += 1;
+      }
+      blocks.push({ kind: "series", fields: series });
+      continue;
+    }
+    blocks.push({ kind: "row", field });
+    index += 1;
+  }
+  return blocks;
 }
 
 export default function ReportForm({
@@ -129,124 +165,200 @@ export default function ReportForm({
     return map;
   }, [comments]);
 
-  return (
-    <Stack spacing={3}>
-      {schema.fields.map((field) => {
-        if (field.type === "section") {
-          return (
-            <Typography key={field.key} variant="h6" sx={{ mt: 2, color: "primary.main" }}>
-              {field.label}
-            </Typography>
-          );
-        }
-        if (field.type === "notice") {
-          return (
-            <Alert key={field.key} severity="info">
-              {field.label}
-            </Alert>
-          );
-        }
+  /** Ячейка ввода: доступное имя задаётся через aria-label (для e2e и скринридеров). */
+  const renderFieldInput = (field: FieldDef) => {
+    const error = errorsByKey.get(field.key);
+    const inputProps: Record<string, unknown> = { "aria-label": field.label };
+    if (field.type === "unit" && field.auto_from) inputProps.readOnly = true;
+    const step = field.type === "number" ? stepForField(field, schema) : undefined;
+    if (step !== undefined) inputProps.step = step;
 
-        const error = errorsByKey.get(field.key);
-        const borderColor = error ? SEVERITY_COLOR[error.severity] : undefined;
-        const fieldComments = commentsByKey.get(field.key) ?? [];
-        const label = field.latex ? (
-          <Box component="span">
-            {field.label}{" "}
-            <Box component="span" dangerouslySetInnerHTML={{ __html: renderLatex(field.latex) }} />
-          </Box>
-        ) : (
-          field.label
-        );
+    const common = {
+      fullWidth: true,
+      disabled: readOnly,
+      "data-field-key": field.key,
+      onContextMenu:
+        onFieldContextMenu !== undefined
+          ? (event: React.MouseEvent) => onFieldContextMenu(field.key, event)
+          : undefined,
+    };
 
-        const commonProps = {
-          fullWidth: true,
-          disabled: readOnly,
-          "data-field-key": field.key,
-          onContextMenu:
-            onFieldContextMenu !== undefined
-              ? (event: React.MouseEvent) => onFieldContextMenu(field.key, event)
-              : undefined,
-          sx: borderColor
-            ? { "& .MuiOutlinedInput-root": { "& fieldset": { borderColor, borderWidth: 2 } } }
-            : undefined,
-        };
+    if (field.type === "select") {
+      return (
+        <TextField
+          {...common}
+          value={values[field.key] ?? ""}
+          onChange={(e) => {
+            onValueChange(field.key, e.target.value);
+            const autoRole = field.auto_from?.replace("instrument.", "");
+            if (onSelectChange && autoRole) onSelectChange(field.key, autoRole, e.target.value);
+          }}
+          select
+          SelectProps={{ native: true }}
+          slotProps={{ htmlInput: inputProps }}
+          error={Boolean(error)}
+        >
+          <option value="" />
+          {optionsForField(field, schema).map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </TextField>
+      );
+    }
 
-        let input: React.ReactNode;
-        if (field.type === "select") {
-          const options = optionsForField(field, schema);
-          input = (
-            <TextField
-              {...commonProps}
-              label={label}
-              value={values[field.key] ?? ""}
-              onChange={(e) => {
-                onValueChange(field.key, e.target.value);
-                const autoRole = field.auto_from?.replace("instrument.", "");
-                if (onSelectChange && autoRole) onSelectChange(field.key, autoRole, e.target.value);
-              }}
-              select
-              SelectProps={{ native: true }}
-              helperText={error?.message ?? undefined}
-              error={Boolean(error)}
-            >
-              <option value="" />
-              {options.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </TextField>
-          );
-        } else {
-          // number | text | unit | calc | derived_text — все редактируемы студентом
-          const numeric = field.type === "number";
-          const unitOnly = field.auto_from !== undefined && field.type === "unit";
-          const step = numeric ? stepForField(field, schema) : undefined;
-          const inputProps: Record<string, unknown> = {};
-          if (unitOnly) inputProps.readOnly = true;
-          if (step !== undefined) inputProps.step = step;
-          input = (
-            <TextField
-              {...commonProps}
-              label={label}
-              type={numeric ? "number" : "text"}
-              value={values[field.key] ?? ""}
-              onChange={(e) => onValueChange(field.key, e.target.value === "" ? null : e.target.value)}
-              multiline={field.multiline}
-              rows={field.multiline ? 4 : undefined}
-              inputProps={inputProps}
-              className={numeric && step === undefined ? "no-spinner" : undefined}
-              helperText={error?.message ?? undefined}
-              error={Boolean(error)}
-            />
-          );
-        }
+    return (
+      <TextField
+        {...common}
+        type={field.type === "number" ? "number" : "text"}
+        value={values[field.key] ?? ""}
+        onChange={(e) => onValueChange(field.key, e.target.value === "" ? null : e.target.value)}
+        multiline={field.multiline}
+        rows={field.multiline ? 4 : undefined}
+        slotProps={{ htmlInput: inputProps }}
+        className={field.type === "number" && step === undefined ? "no-spinner" : undefined}
+        error={Boolean(error)}
+      />
+    );
+  };
 
+  const renderCellComments = (fieldKey: string) =>
+    (commentsByKey.get(fieldKey) ?? []).map((comment) => (
+      <Box key={comment.id} className="paper-cell-comment">
+        <Chip
+          sx={{ maxWidth: "100%", height: "auto", whiteSpace: "normal", alignItems: "flex-start" }}
+          color={comment.teacher_fio ? "warning" : "default"}
+          label={
+            <>
+              {comment.teacher_fio ? `Преподаватель: ${comment.teacher_fio}: ` : ""}
+              {comment.text}
+            </>
+          }
+          variant="outlined"
+        />
+      </Box>
+    ));
+
+  const severityClass = (fieldKey: string): string => {
+    const err = errorsByKey.get(fieldKey);
+    return err ? ` paper-cell--${err.severity}` : "";
+  };
+
+  const renderFieldCell = (field: FieldDef) => (
+    <td key={field.key} className={`paper-cell${severityClass(field.key)}`}>
+      {renderFieldInput(field)}
+      {renderCellComments(field.key)}
+    </td>
+  );
+
+  const renderBlocks = () =>
+    buildBlocks(schema.fields).map((block, blockIndex) => {
+      if (block.kind === "section") {
         return (
-          <Box key={field.key} sx={field.multiline ? {} : { maxWidth: 420 }}>
-            {input}
-            {fieldComments.length > 0 && (
-              <Box sx={{ mt: 0.5 }}>
-                {fieldComments.map((comment) => (
-                  <Chip
-                    key={comment.id}
-                    sx={{ maxWidth: "100%", height: "auto", my: 0.5, whiteSpace: "normal", alignItems: "flex-start" }}
-                    color={comment.teacher_fio ? "warning" : "default"}
-                    label={
-                      <>
-                        {comment.teacher_fio ? `Преподаватель: ${comment.teacher_fio}: ` : ""}
-                        {comment.text}
-                      </>
-                    }
-                    variant="outlined"
-                  />
-                ))}
-              </Box>
-            )}
-          </Box>
+          <div key={block.field.key} className="paper-section">
+            {block.field.label}
+          </div>
         );
-      })}
+      }
+      if (block.kind === "notice") {
+        return (
+          <Alert key={block.field.key} severity="info" sx={{ mt: 1 }}>
+            {block.field.label}
+          </Alert>
+        );
+      }
+      if (block.kind === "instruments") {
+        // Группируем поля по прибору (auto_from), заголовки берём из первого прибора
+        const byRole = new Map<string, FieldDef[]>();
+        for (const field of block.fields) {
+          const role = field.auto_from?.replace("instrument.", "") ?? "unknown";
+          const list = byRole.get(role) ?? [];
+          list.push(field);
+          byRole.set(role, list);
+        }
+        const rows = Array.from(byRole.entries());
+        const headers = (rows[0]?.[1] ?? []).map((f) => ({
+          key: f.key,
+          label: f.label,
+          suffix: f.key.slice((f.auto_from?.replace("instrument.", "").length ?? 0) + 1),
+        }));
+        return (
+          <table key={`inst-${blockIndex}`} className="paper-table">
+            <thead>
+              <tr>
+                {headers.map((header, col) => (
+                  <th key={header.key} style={{ width: col === 0 ? "32%" : undefined }}>
+                    {header.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([role, fields]) => (
+                <tr key={role}>
+                  {headers.map((header) => {
+                    const field = fields.find((f) => f.key.endsWith(`_${header.suffix}`));
+                    return field ? renderFieldCell(field) : <td key={header.key} />;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+      }
+      if (block.kind === "series") {
+        return (
+          <table key={`series-${blockIndex}`} className="paper-table">
+            <thead>
+              <tr>
+                {block.fields.map((field) => (
+                  <th key={field.key}>{field.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>{block.fields.map(renderFieldCell)}</tr>
+            </tbody>
+          </table>
+        );
+      }
+      const field = block.field;
+      const error = errorsByKey.get(field.key);
+      return (
+        <table key={field.key} className="paper-table">
+          <tbody>
+            <tr>
+              <td className="paper-label-cell">
+                <span>{field.label}</span>
+                {field.latex && (
+                  <span
+                    className="paper-formula"
+                    dangerouslySetInnerHTML={{ __html: renderLatex(field.latex) }}
+                  />
+                )}
+                {error?.message && (
+                  <Typography component="div" variant="caption" color="error">
+                    {error.message}
+                  </Typography>
+                )}
+              </td>
+              <td className={`paper-cell${severityClass(field.key)}`}>
+                {renderFieldInput(field)}
+                {renderCellComments(field.key)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      );
+    });
+
+  return (
+    <Stack spacing={2}>
+      <div className="paper-sheet">
+        <div className="paper-sheet-title">Бланк отчета по лабораторной работе</div>
+        {renderBlocks()}
+      </div>
       {errors.some(
         (err) => err.message?.includes(MSG.CONCLUSION_MANUAL) || err.message?.includes(MSG.GRAPHS_MANUAL),
       ) && (

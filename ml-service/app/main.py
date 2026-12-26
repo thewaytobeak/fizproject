@@ -110,10 +110,14 @@ def _ui_message(payload: CheckConclusionsIn, results: list[ChecklistResult], all
     if all_required:
         return None
     descriptions = {item.id: item.description for item in payload.checklist}
-    for r in results:
-        if not r.covered and _is_required(payload, r.id):
-            return f"Не выполнен обязательный пункт: {descriptions.get(r.id, r.id)}"
-    return "Не выполнены обязательные пункты проверки выводов"
+    missing = [
+        descriptions.get(r.id, r.id)
+        for r in results
+        if not r.covered and _is_required(payload, r.id)
+    ]
+    if len(missing) == 1:
+        return f"Не выполнен обязательный пункт: {missing[0]}"
+    return "Не выполнены обязательные пункты: " + "; ".join(missing)
 
 
 def _degraded(reference_sim: float) -> CheckConclusionsOut:

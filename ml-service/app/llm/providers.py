@@ -114,7 +114,10 @@ class MockProvider:
         "measured_mass_diameter_height": {"keywords": ["масс", "диам", "высот"], "min_hits": 2},
         "density_computed": {"keywords": ["плотност"], "min_hits": 1},
         "material_identified": {"keywords": list(_MATERIALS), "min_hits": 1, "exact_only": True},
-        "dominant_error_source": {"keywords": ["вклад"], "min_hits": 1},
+        "dominant_error_source": {
+            "keywords": ["вклад", "погрешност", "причин", "неровн", "прибор", "главн", "основн"],
+            "min_hits": 2,
+        },
         "molar_mass_and_density": {"keywords": ["молярн", "плотност"], "min_hits": 2},
         "compare_with_table_29": {"keywords": ["29", "г/моль"], "min_hits": 1},
         "explain_deviation_gt_10pct": {"keywords": ["причин", "герметичн", "погрешност"], "min_hits": 1},

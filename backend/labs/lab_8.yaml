@@ -7,7 +7,7 @@ lab:
     Взвешивание колбы до и после откачки, определение молярной массы воздуха M
     и его плотности ρ, сравнение M с табличным значением 29 г/моль.
   conclusion_field_key: conclusion
-  calc_deviation_threshold_percent: 5.0
+  calc_deviation_threshold_percent: 20.0
 
 # ---- Приборы: один из вариантов, порядок не важен ----
 instruments:

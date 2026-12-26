@@ -2,8 +2,9 @@ import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
+import "../styles/auth.css";
 import { useLogin } from "../api/hooks";
-import { ApiError, saveTokens } from "../api/client";
+import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import type { Role } from "../types";
 
@@ -20,8 +21,6 @@ export default function LoginPage() {
     setError(null);
     try {
       const tokens = await loginMutation.mutateAsync({ login, password });
-      saveTokens(tokens);
-      // AuthContext reads localStorage once at mount — простая перезагрузка роутов
       saveAuth(tokens);
       const home =
         tokens.role === "teacher" ? "/teacher" : tokens.role === "admin" ? "/admin" : tokens.role === "moderator" ? "/moderator" : "/";
@@ -32,37 +31,36 @@ export default function LoginPage() {
   };
 
   return (
-    <Box sx={{ maxWidth: 420, mx: "auto", mt: 6 }}>
-      <Typography variant="h5" gutterBottom>
-        Вход в личный кабинет
-      </Typography>
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-      <Box component="form" onSubmit={submit}>
+    <Box className="auth-page">
+      <Box className="auth-card" component="form" onSubmit={submit}>
+        <Typography className="auth-logo" variant="h4">
+          УрФУ
+        </Typography>
+        <Typography variant="h6" textAlign="center">
+          Вход в личный кабинет
+        </Typography>
+        {error && <Alert severity="error">{error}</Alert>}
         <TextField
+          className="auth-field"
           label="Логин"
           fullWidth
-          margin="normal"
           value={login}
           onChange={(e) => setLogin(e.target.value)}
           required
         />
         <TextField
+          className="auth-field"
           label="Пароль"
           type="password"
           fullWidth
-          margin="normal"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <Button type="submit" variant="contained" fullWidth size="large" sx={{ mt: 2 }}>
+        <Button type="submit" variant="contained" size="large" sx={{ height: 56, borderRadius: 2, fontSize: 17 }}>
           Войти
         </Button>
-        <Typography sx={{ mt: 2 }}>
+        <Typography textAlign="center">
           Нет аккаунта? <RouterLink to="/register">Регистрация студента</RouterLink>
         </Typography>
       </Box>

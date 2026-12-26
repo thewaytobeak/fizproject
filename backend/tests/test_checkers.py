@@ -69,8 +69,8 @@ def test_lab1_wrong_density_is_red():
     values = {**GOOD_LAB1, "density": 5500.0}  # wrong value with same inputs → red own-calculation error
     checker = get_checker(1)
     result = checker.check(make_ctx(values))
-    deltas = [(e.field_key, e.severity) for e in result.errors if e.field_key == "density"]
-    assert ("density", "red") in deltas
+    deltas = [(e.field_key, e.severity, e.message) for e in result.errors if e.field_key == "density"]
+    assert any(k == "density" and s == "red" and "Ожидаемое значение:" in (m or "") for k, s, m in deltas)
     # downstream fields relying on density must turn yellow (dependency graph)
     yellow = {e.field_key for e in result.errors if e.severity == "yellow"}
     assert "delta_rho" in yellow
@@ -80,9 +80,9 @@ def test_lab1_wrong_input_makes_downstream_yellow():
     values = {**GOOD_LAB1, "d_mean": 15.00}  # inconsistent d_mean → downstream yellow, density red...
     checker = get_checker(1)
     result = checker.check(make_ctx(values))
-    severity = {e.field_key: e.severity for e in result.errors}
-    assert severity.get("d_mean") == "red"
-    assert severity.get("delta_d") == "yellow"  # depends on bad d_mean but computed consistently
+    severity = [(e.field_key, e.severity) for e in result.errors]
+    assert ("d_mean", "red") in severity  # несоответствие приложению
+    assert ("delta_d", "yellow") in severity  # зависит от некорректного d_mean
 
 
 def test_lab1_not_rounded_delta_rho():

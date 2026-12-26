@@ -388,7 +388,9 @@ class BaseChecker(ABC):
             result.add(FieldErrorInfo("__system__", RED, "Ошибка конфигурации формул (цикл зависимостей)"))
             return
         tol_pct = float(
-            self.config.get("calc_deviation_threshold_percent", get_settings().calc_deviation_threshold_percent)
+            self.config.get("calc_deviation_threshold_percent")
+            or self.config.get("lab", {}).get("calc_deviation_threshold_percent")
+            or get_settings().calc_deviation_threshold_percent
         )
         rounding_keys = {r["key"] for r in self.config.get("rounding_fields", [])}
         env = self.build_env(ctx)
@@ -413,9 +415,13 @@ class BaseChecker(ABC):
                 except (ValueError, OverflowError):
                     pass
             if all(abs(student_val - t) / max(abs(t), 1e-15) * 100.0 > tol_pct for t in targets):
+                expected_text = f"{value:.6g}"
                 result.add(
                     FieldErrorInfo(
-                        f["key"], RED, f"Значение не соответствует расчету по введенным данным (допустимое отклонение {tol_pct:g}%)"
+                        f["key"],
+                        RED,
+                        f"Значение не соответствует расчету по введенным данным "
+                        f"(допустимое отклонение {tol_pct:g}%). Ожидаемое значение: {expected_text}",
                     )
                 )
                 bad_keys.add(f["key"])

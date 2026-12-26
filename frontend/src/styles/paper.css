@@ -1,0 +1,92 @@
+/* Paper-sheet styling: отчёт выглядит как бланк лабораторной работы (2D-таблица с рамками). */
+.paper-sheet {
+  background: #fff;
+  border: 1px solid #606060;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+  padding: 24px 28px 32px;
+  max-width: 960px;
+  font-family: "Times New Roman", Georgia, serif;
+  color: #111;
+}
+
+.paper-sheet-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+.paper-section {
+  border: 1px solid #505050;
+  background: #eef2f8;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 7px 10px;
+  margin-top: -1px;
+}
+
+.paper-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  margin-top: -1px;
+}
+
+.paper-table th,
+.paper-table td {
+  border: 1px solid #505050;
+  padding: 5px 8px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.paper-table th {
+  background: #f6f8fb;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.paper-label-cell {
+  width: 38%;
+  font-size: 0.95rem;
+}
+
+.paper-formula {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.paper-cell {
+  padding: 2px 4px !important;
+}
+
+.paper-cell .MuiOutlinedInput-root {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.paper-cell .MuiOutlinedInput-notchedOutline {
+  border: none;
+}
+
+.paper-cell--red {
+  box-shadow: inset 0 0 0 2px #d32f2f;
+  background: #fff5f5;
+}
+
+.paper-cell--yellow {
+  box-shadow: inset 0 0 0 2px #b58a00;
+  background: #fffbe8;
+}
+
+.paper-cell--orange {
+  box-shadow: inset 0 0 0 2px #ef6c00;
+  background: #fff7ef;
+}
+
+.paper-cell-comment {
+  margin-top: 4px;
+}

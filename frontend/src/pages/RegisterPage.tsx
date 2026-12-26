@@ -2,6 +2,7 @@ import { Alert, Box, Button, Checkbox, FormControlLabel, TextField, Typography }
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import "../styles/auth.css";
 import { ApiError } from "../api/client";
 import { useRegister, useTeachers } from "../api/hooks";
 import { MSG } from "../messages";
@@ -48,28 +49,31 @@ export default function RegisterPage() {
 
   if (message) {
     return (
-      <Box sx={{ maxWidth: 480, mx: "auto", mt: 6 }}>
-        <Alert severity="success">{message}</Alert>
-        <Button sx={{ mt: 2 }} onClick={() => navigate("/login")}>
-          К странице входа
-        </Button>
+      <Box className="auth-page">
+        <Box className="auth-card">
+          <Typography className="auth-logo" variant="h4">
+            УрФУ
+          </Typography>
+          <Alert severity="success">{message}</Alert>
+          <Button onClick={() => navigate("/login")}>К странице входа</Button>
+        </Box>
       </Box>
     );
   }
 
   return (
-    <Box sx={{ maxWidth: 520, mx: "auto", mt: 4 }}>
-      <Typography variant="h5" gutterBottom>
-        Регистрация студента
-      </Typography>
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-      <Box component="form" onSubmit={submit}>
+    <Box className="auth-page">
+      <Box className="auth-card" component="form" onSubmit={submit}>
+        <Typography className="auth-logo" variant="h4">
+          УрФУ
+        </Typography>
+        <Typography variant="h6" textAlign="center">
+          Регистрация студента
+        </Typography>
+        {error && <Alert severity="error">{error}</Alert>}
         <Box sx={{ display: "flex", gap: 2 }}>
           <TextField
+            className="auth-field"
             label="Фамилия"
             required
             fullWidth
@@ -77,6 +81,7 @@ export default function RegisterPage() {
             onChange={(e) => set("last_name", e.target.value)}
           />
           <TextField
+            className="auth-field"
             label="Имя"
             required
             fullWidth
@@ -84,6 +89,7 @@ export default function RegisterPage() {
             onChange={(e) => set("first_name", e.target.value)}
           />
           <TextField
+            className="auth-field"
             label="Отчество"
             fullWidth
             value={form.middle_name}
@@ -91,37 +97,37 @@ export default function RegisterPage() {
           />
         </Box>
         <TextField
+          className="auth-field"
           label="Логин"
           required
           fullWidth
-          margin="normal"
           value={form.login}
           onChange={(e) => set("login", e.target.value)}
         />
         <TextField
+          className="auth-field"
           label="Пароль"
           type="password"
           required
           fullWidth
-          margin="normal"
           value={form.password}
           onChange={(e) => set("password", e.target.value)}
         />
         <TextField
+          className="auth-field"
           label="Учебная группа"
           required
           fullWidth
-          margin="normal"
           value={form.group_name}
           onChange={(e) => set("group_name", e.target.value)}
         />
         <TextField
+          className="auth-field"
           label="Преподаватель"
           select
           SelectProps={{ native: true }}
           required
           fullWidth
-          margin="normal"
           value={form.teacher_id}
           onChange={(e) => set("teacher_id", e.target.value)}
         >
@@ -136,7 +142,7 @@ export default function RegisterPage() {
           control={<Checkbox checked={form.consent_pd} onChange={(e) => set("consent_pd", e.target.checked)} />}
           label="Согласие на обработку персональных данных"
         />
-        <Button type="submit" variant="contained" fullWidth sx={{ mt: 2 }}>
+        <Button type="submit" variant="contained" size="large" sx={{ height: 56, borderRadius: 2, fontSize: 17 }}>
           Зарегистрироваться
         </Button>
       </Box>

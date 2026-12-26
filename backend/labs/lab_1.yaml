@@ -7,7 +7,7 @@ lab:
     Измерение массы, диаметра и высоты образца, расчет плотности,
     оценка погрешности и идентификация материала.
   conclusion_field_key: conclusion
-  calc_deviation_threshold_percent: 5.0
+  calc_deviation_threshold_percent: 20.0
   # Пределы отклонения отдельных измерений от среднего (из 1_with_data.xlsx):
   # d_i − ⟨d⟩ ≤ 0,01⟨d⟩; h_i − ⟨h⟩ ≤ 0,05⟨h⟩
   outlier_limit_percent: 0.01

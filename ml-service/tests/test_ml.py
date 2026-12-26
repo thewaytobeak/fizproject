@@ -65,6 +65,16 @@ def test_one_required_uncovered_ui_message(ml_client):
     assert data["ui_message"] == "Не выполнен обязательный пункт: По значению плотности верно идентифицирован материал"
 
 
+def test_multiple_required_uncovered_ui_message_lists_all(ml_client):
+    data = ml_client.post("/llm/check-conclusions", json=_payload("Ничего не измеряли и не считали.")).json()
+    missing = [r["id"] for r in data["checklist_results"] if not r["covered"]]
+    assert len(missing) >= 2
+    assert data["ui_message"].startswith("Не выполнены обязательные пункты: ")
+    descriptions = {c["id"]: c["description"] for c in CHECKLIST_LAB1}
+    for item_id in missing:
+        assert descriptions[item_id] in data["ui_message"]
+
+
 def test_typos_and_rephrasing_passed(ml_client):
     text = (
         "мы намеряли масу, диамерт и высату образчика.defined плотность. материал — сталь. "
